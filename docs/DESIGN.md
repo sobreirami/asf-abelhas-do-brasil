@@ -31,47 +31,58 @@ Usage: `const colors = Colors[colorScheme ?? 'light']`
 | `colors.tabIconSelected`     | `#F5B800`               | Active tab icon                                                            |
 | `colors.cardBlur`            | `rgba(255,255,255,0.8)` | Glass/blur overlays                                                        |
 | `colors.shadow`              | `rgba(0,0,0,0.1)`       | Drop shadow color                                                          |
+| `colors.surfaceElevated`     | `#F5F5EE`               | Raised surfaces inside a screen — tiles, round buttons                     |
+| `colors.textMuted`           | `#5F7161`               | Secondary text                                                             |
+| `colors.textFaint`           | `#8B9A8F`               | Least important text — below AA, never for content people must read        |
 
 ### Dark theme
 
-| Token                        | Hex                  | Use                                                         |
-| ---------------------------- | -------------------- | ----------------------------------------------------------- |
-| `colors.text`                | `#E8EDE7`            | All body text, headings                                     |
-| `colors.background`          | `#1A1F1A`            | Screen backgrounds                                          |
-| `colors.backgroundSecondary` | `#252A25`            | Subtle dark sections                                        |
-| `colors.card`                | `#2A2F2A`            | Card / surface backgrounds                                  |
-| `colors.primary`             | `#FFD700`            | Brand gold — buttons, active indicators                     |
-| `colors.onPrimary`           | `#1A1F1A`            | Text **on top of** primary gold — never use white on yellow |
-| `colors.secondary`           | `#8FBC8F`            | Accent green (lighter for dark bg)                          |
-| `colors.accent`              | `#FFB84D`            | Orange accent                                               |
-| `colors.success`             | `#66BB6A`            | Success states                                              |
-| `colors.warning`             | `#FFD54F`            | Warning states                                              |
-| `colors.error`               | `#EF5350`            | Error states                                                |
-| `colors.icon`                | `#A8B5A8`            | Icons, secondary/muted text                                 |
-| `colors.border`              | `#3A4A3A`            | Dividers, input borders, chip borders                       |
-| `colors.tabIconDefault`      | `#6B7A6B`            | Inactive tab icons                                          |
-| `colors.tabIconSelected`     | `#FFD700`            | Active tab icon                                             |
-| `colors.cardBlur`            | `rgba(42,47,42,0.8)` | Glass/blur overlays                                         |
-| `colors.shadow`              | `rgba(0,0,0,0.3)`    | Drop shadow color                                           |
+| Token                        | Hex                      | Use                                                                 |
+| ---------------------------- | ------------------------ | ------------------------------------------------------------------- |
+| `colors.text`                | `#EEF3E6`                | All body text, headings                                             |
+| `colors.background`          | `#11150E`                | Screen backgrounds                                                  |
+| `colors.backgroundSecondary` | `#1A1F15`                | Subtle dark sections                                                |
+| `colors.card`                | `#1A1F15`                | Card / surface backgrounds                                          |
+| `colors.primary`             | `#FFC53D`                | Brand gold — buttons, active indicators                             |
+| `colors.onPrimary`           | `#1B1F0E`                | Text **on top of** primary gold — never use white on yellow         |
+| `colors.secondary`           | `#A8CE6C`                | Accent green (lighter for dark bg)                                  |
+| `colors.accent`              | `#FF9F45`                | Orange accent                                                       |
+| `colors.success`             | `#6FCF73`                | Success states                                                      |
+| `colors.warning`             | `#FFCB4D`                | Warning states                                                      |
+| `colors.error`               | `#F0726A`                | Error states                                                        |
+| `colors.icon`                | `#9EAB90`                | Icons, secondary/muted text                                         |
+| `colors.border`              | `#333D2A`                | Dividers, input borders, chip borders                               |
+| `colors.tabIconDefault`      | `#6F7C63`                | Inactive tab icons                                                  |
+| `colors.tabIconSelected`     | `#FFC53D`                | Active tab icon                                                     |
+| `colors.cardBlur`            | `rgba(26, 31, 21, 0.85)` | Glass/blur overlays                                                 |
+| `colors.shadow`              | `rgba(0, 0, 0, 0.4)`     | Drop shadow color                                                   |
+| `colors.surfaceElevated`     | `#232A1C`                | Raised surfaces inside a screen — tiles, round buttons              |
+| `colors.textMuted`           | `#9EAB90`                | Secondary text                                                      |
+| `colors.textFaint`           | `#6F7C63`                | Least important text — below AA, never for content people must read |
 
 ### Contrast audit (WCAG 2.1)
 
-| Pair                                         | Ratio   | AA normal | AA large | Notes                                   |
-| -------------------------------------------- | ------- | --------- | -------- | --------------------------------------- |
-| `text` on `background` (light)               | 11.3    | ✅        | ✅       | Excellent                               |
-| `text` on `background` (dark)                | 14.1    | ✅        | ✅       | Excellent                               |
-| `icon` on `background` (light)               | 5.22    | ✅        | ✅       | Good                                    |
-| `icon` on `background` (dark)                | 7.84    | ✅        | ✅       | Excellent                               |
-| `primary` text on `background` (light)       | 1.78    | ❌        | ❌       | **Never use yellow as text on white**   |
-| `onPrimary` (`#2C3E35`) on `primary` (light) | ~6.4    | ✅        | ✅       | Use for button/chip text on yellow      |
-| `onPrimary` (`#1A1F1A`) on `primary` (dark)  | ~10.9   | ✅        | ✅       | Use for button/chip text on gold        |
-| White on `primary` (light or dark)           | 1.4–1.8 | ❌        | ❌       | **Never use white text on yellow/gold** |
-| White on `success`                           | 2.77    | ❌        | ❌       | Use dark text on success badges         |
-| White on `warning`                           | 1.63    | ❌        | ❌       | Use dark text on warning badges         |
-| White on `error`                             | 3.68    | ❌        | ⚠️       | Only large/bold text passes             |
+| Pair                                         | Ratio       | AA normal | AA large | Notes                                          |
+| -------------------------------------------- | ----------- | --------- | -------- | ---------------------------------------------- |
+| `text` on `background` (light)               | 11.37       | ✅        | ✅       | Excellent                                      |
+| `text` on `background` (dark)                | 16.35       | ✅        | ✅       | Excellent                                      |
+| `icon` / `textMuted` on `background` (light) | 5.22        | ✅        | ✅       | Good                                           |
+| `icon` / `textMuted` on `background` (dark)  | 7.63        | ✅        | ✅       | Excellent                                      |
+| `textFaint` on `background` (light)          | 2.95        | ❌        | ❌       | Decorative text only                           |
+| `textFaint` on `background` (dark)           | 4.17        | ❌        | ✅       | Large text only                                |
+| `primary` text on `background` (light)       | 1.79        | ❌        | ❌       | **Never use yellow as text on white**          |
+| `primary` text on `background` (dark)        | 11.70       | ✅        | ✅       | Fine in the dark theme                         |
+| `onPrimary` on `primary` (light)             | 6.35        | ✅        | ✅       | Use for button/chip text on yellow             |
+| `onPrimary` on `primary` (dark)              | 10.65       | ✅        | ✅       | Use for button/chip text on gold               |
+| White on `primary` (light or dark)           | 1.58–1.79   | ❌        | ❌       | **Never use white text on yellow/gold**        |
+| White on `success` (light)                   | 2.78        | ❌        | ❌       | Use dark text on success badges                |
+| White on `warning` (light)                   | 1.63        | ❌        | ❌       | Use dark text on warning badges                |
+| White on `accent` (light)                    | 2.20        | ❌        | ❌       | Use dark text                                  |
+| White on `error` (light / dark)              | 3.68 / 2.87 | ❌        | ⚠️       | Large/bold text passes only in the light theme |
+| White on `secondary` (light)                 | 3.81        | ❌        | ✅       | Large/bold text only                           |
 
 > **Rule:** yellow and gold backgrounds (`primary`, `warning`) always need dark text (`onPrimary` or `text`).
-> White text is only safe on `secondary`, `accent`, `error` when used at bold/large sizes.
+> White text is only safe on `secondary` and `error` in the light theme, at bold/large sizes.
 
 ---
 
@@ -84,7 +95,7 @@ const colors = Colors[colorScheme ?? 'light'];
 // ✅ correct
 <Text style={{ color: colors.onPrimary }}>Aplicar</Text>
 
-// ❌ wrong — white on yellow fails WCAG (ratio 1.40–1.78)
+// ❌ wrong — white on yellow fails WCAG (ratio 1.58–1.79)
 <Text style={{ color: '#FFFFFF' }}>Aplicar</Text>
 ```
 
@@ -263,7 +274,7 @@ Conservation status badge used in `SpeciesCard`.
 <Badge label="Vulnerável" color={colors.warning} />
 ```
 
-Uses dark text (`#1A1F1A`) on light badge colors to ensure WCAG compliance.
+Uses dark text (`#1B1F0E`) on light badge colors to ensure WCAG compliance.
 
 ---
 

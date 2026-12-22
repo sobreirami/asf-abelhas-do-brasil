@@ -62,10 +62,10 @@ const SpeciesCard: React.FC<SpeciesCardProps> = ({ species, onPress }) => {};
 
 ## Styles
 
-- `StyleSheet.create()` in a `styles.ts` file co-located with the screen or component
+- Components with a folder: `StyleSheet.create()` in their `styles.ts`
+- Screens in `src/app/` and single-file components: `StyleSheet.create()` at the bottom of the same file
 - Colors always via `Colors[colorScheme]` from `@/constants/theme` — never hardcoded
 - Spacing always via `Spacing.*` from `@/constants/theme`
-- Screens in `app/` have their styles file in the same folder (`homeStyles.ts`, etc.)
 
 ```ts
 // correct
@@ -81,7 +81,7 @@ const colors = Colors[colorScheme];
 
 ## Contexts
 
-- One context per domain: `ThemeContext`, `LanguageContext`, `FilterContext`
+- One context per domain: `ThemeContext`, `LanguageContext`, `FilterContext`, `SpeciesContext`
 - Use `use(Context)` from React 19 — not `useContext`
 - Always throw if used outside provider:
 
@@ -174,10 +174,10 @@ src/locales/
 | ------------------ | --------------------------- | ------------------------------- |
 | Components         | PascalCase                  | `SpeciesCard`                   |
 | Hooks              | camelCase with `use` prefix | `useColorScheme`                |
-| Service functions  | camelCase                   | `fetchSpecies`                  |
+| Service functions  | camelCase                   | `fetchCatalog`                  |
 | Contexts           | PascalCase + suffix         | `ThemeContext`, `ThemeProvider` |
 | Types / Interfaces | PascalCase                  | `Species`, `FilterOptions`      |
-| Constants          | UPPER_SNAKE or camelCase    | `PAGE_SIZE`, `Colors`           |
+| Constants          | UPPER_SNAKE or PascalCase   | `CACHE_KEYS`, `Colors`          |
 | Route files        | kebab-case or `[param]`     | `species/[id].tsx`              |
 | Style objects      | `styles`                    | `styles.container`              |
 | Docs               | UPPER_SNAKE_CASE            | `ARCHITECTURE.md`               |
@@ -203,4 +203,5 @@ Run before committing:
 npm run lint
 npm run format:check
 npm run type:check
+npm test
 ```

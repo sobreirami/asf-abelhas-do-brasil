@@ -58,7 +58,7 @@ species/{id}
   longDescription: string
   regions: string[]
   biomes: string[]
-  sizeMm: number
+  sizeMm?: number                     // hidden when unknown
   temperament: 'docile' | 'defensive' | 'caustic'
   sociality: 'eusocial' | 'solitary' | 'communal'
   nest: string                        // '<short type ≤ 30 chars>; <details>'

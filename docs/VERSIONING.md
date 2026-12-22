@@ -24,7 +24,7 @@ MAJOR.MINOR.PATCH[-rcN]
 | `app.config.js` | `expo.version` |
 | `package.json`  | `version`      |
 
-Both fields must be kept in sync. `app.config.js` is the source of truth for the Expo / EAS build system.
+Both fields must be kept in sync (`npm version <x.y.z> --no-git-tag-version` updates `package.json` and `package-lock.json`). Android's `versionCode` is kept by EAS and goes up on every production build. `app.config.js` is the source of truth for the Expo / EAS build system.
 
 ---
 
@@ -50,8 +50,8 @@ development
 3. Run `eas build --profile preview` and install on device — since SDK 58, Android release builds are R8-minified: smoke-test them, and add keep rules via `expo-build-properties` → `android.extraProguardRules` (never edit `android/` by hand)
 4. If bugs found: fix, bump to `-rc(N+1)`, repeat
 5. When approved: remove `-rcN` suffix, bump final version
-6. Run `eas build --profile production`
-7. Submit to App Store / Play Store
+6. Run `eas build --profile production --platform android` (there is no iOS release yet)
+7. Upload the `.aab` in the Play Console and send it to review, **only with the owner's OK for that version**. `eas submit` needs a Google service account key, which does not exist yet
 8. Publish OTA update via `eas update` for minor fixes that don't need a new binary (requires `expo-updates` — see [SETUP.md](SETUP.md#ota-updates-expo-updates))
 
 ---
@@ -70,6 +70,7 @@ development
 
 ## Version history
 
-| Version | Date       | Description                                                               |
-| ------- | ---------- | ------------------------------------------------------------------------- |
-| 1.0.0   | 2026-12-22 | Initial release — species gallery, filters, 3 languages, light/dark theme |
+| Version | Date                         | Description                                                               |
+| ------- | ---------------------------- | ------------------------------------------------------------------------- |
+| 1.0.0   | 2026-12-22                   | Initial release — species gallery, filters, 3 languages, light/dark theme |
+| 1.1.0   | sent to Google on 2026-12-22 | Opens the shared species after the introduction                           |

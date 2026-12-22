@@ -84,3 +84,5 @@ npm test              # all tests pass
 2. Update `scripts/firestore-example-data.json` with a sample value
 3. Update `docs/SETUP.md` schema section
 4. Update the detail screen if the field should be displayed
+5. Keep the field optional: installed versions and cached catalogs do not have it
+6. Update `specs/03-perfil-da-especie.md`

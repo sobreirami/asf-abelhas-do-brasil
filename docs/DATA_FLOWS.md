@@ -133,12 +133,6 @@ HomeScreen
 
 ---
 
-## Favorites
+## Favorites (not in use)
 
-```
-favoritesService  (AsyncStorage)
-  getFavorites()   → string[]  (species IDs)
-  addFavorite(id)
-  removeFavorite(id)
-  isFavorite(id)   → boolean
-```
+`favoritesService` stores whole `Species` objects under `@asf_favorites`. Only the unreachable `(tabs)/preferences.tsx` imports it, so no user can add a favorite today. A favorites feature should store ids instead, so favorites follow catalog updates.

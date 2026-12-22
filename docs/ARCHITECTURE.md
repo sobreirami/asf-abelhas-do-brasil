@@ -24,10 +24,12 @@ src/
 │   │   ├── _layout.tsx     ← Tab layout (expo-router/native-tabs)
 │   │   ├── index.tsx       ← Species gallery
 │   │   ├── conservation.tsx ← Conservation status overview
-│   │   ├── about.tsx       ← About ASF
-│   │   └── preferences.tsx ← User settings
+│   │   ├── about.tsx       ← About, with the button to settings
+│   │   ├── biomes.tsx      ← no tab, unreachable (see IMPROVEMENTS.md)
+│   │   └── preferences.tsx ← no tab, unreachable: replaced by settings.tsx
 │   ├── species/[id].tsx    ← Species detail
 │   ├── filters.tsx         ← Advanced filters modal
+│   ├── settings.tsx        ← Language, theme, clear catalog, store and privacy links
 │   ├── report.tsx          ← Report modal
 │   └── onboarding.tsx      ← First-run onboarding
 │
@@ -35,7 +37,7 @@ src/
 │   ├── home/               ← HomeScreen-specific
 │   ├── species/            ← SpeciesDetail-specific
 │   ├── preferences/        ← Preferences-specific
-│   ├── about/              ← About-specific
+│   ├── about/              ← About-specific (unused)
 │   └── ui/                 ← Generic UI primitives
 │
 ├── contexts/               ← React 19 Contexts
@@ -64,7 +66,8 @@ src/
 │
 ├── hooks/
 │   ├── useColorScheme.ts   ← Reads from ThemeContext
-│   └── useThemeColor.ts    ← Returns color for current scheme
+│   ├── useThemeColor.ts    ← Returns color for current scheme
+│   └── useThemeColors.ts   ← Whole palette for current scheme
 │
 ├── locales/                ← i18n string tables
 │   ├── pt-BR.ts
@@ -103,10 +106,11 @@ scripts/
 ├── /onboarding                    — first run, no back history
 ├── /(tabs)                        — NativeTabs
 │   ├── /                          — species gallery
-│   ├── /about                     — about ASF
-│   └── /preferences               — settings
+│   ├── /conservation              — conservation status
+│   └── /about                     — about
 ├── /species/[id]                  — detail (presentation: card)
 ├── /filters                       — filters (containedTransparentModal)
+├── /settings                      — settings (modal)
 └── /report                        — report error (containedTransparentModal)
 ```
 
@@ -114,18 +118,18 @@ scripts/
 
 ## Provider tree
 
+`LanguageProvider` is the outermost.
+
 ```tsx
 <LanguageProvider>
-  {' '}
-  // outermost — sets locale before theme reads preferences
   <ThemeProvider>
     <FilterProvider>
       <SpeciesProvider>
         <NavigationThemeProvider>
-          {' '}
-          // react-navigation dark/light
           <Stack />
           <StatusBar />
+          <NavigationBar />
+          <AnimatedSplash />
         </NavigationThemeProvider>
       </SpeciesProvider>
     </FilterProvider>
