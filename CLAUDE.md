@@ -30,9 +30,10 @@ npm run lint:fix       # ESLint with auto-fix
 npm run format:check   # Prettier check
 npm run format         # Prettier write
 npm run type:check     # TypeScript (tsc --noEmit)
+npm test               # Jest (jest-expo)
 ```
 
-Before committing: `npm run lint && npm run format:check && npm run type:check`
+Before committing: `npm run lint && npm run format:check && npm run type:check && npm test`
 
 ---
 
@@ -54,14 +55,14 @@ Before committing: `npm run lint && npm run format:check && npm run type:check`
 src/
 ├── app/           ← routes (screens import styles from src/styles/)
 ├── components/    ← folder pattern: ComponentName/ + styles.ts + index.ts
-├── contexts/      ← ThemeContext, LanguageContext, FilterContext
+├── contexts/      ← ThemeContext, LanguageContext, FilterContext, SpeciesContext
 ├── services/      ← Firebase + AsyncStorage
 ├── styles/        ← screen styles (legacy location; target: co-locate next to screens)
 ├── types/         ← Species, SpeciesFilter, …
 ├── constants/     ← theme.ts (Colors, Spacing, Typography)
 ├── hooks/         ← useColorScheme, useThemeColor
 ├── locales/       ← pt-BR.ts, en.ts, es.ts
-└── utils/         ← haptics.ts
+└── utils/         ← haptics.ts, speciesFilters.ts
 ```
 
 ---
@@ -87,8 +88,8 @@ src/
 
 ## Architecture decisions
 
-- **Online-first + offline fallback** — always fetches Firebase; falls back to AsyncStorage on error
-- **Client-side filters** — applied in-memory over loaded list; Firestore queries only for `region`
+- **Whole catalog, cache first** — `SpeciesContext` shows the cached catalog, then downloads all species when it is older than 24h or on pull-to-refresh
+- **Client-side filters** — `filterSpecies()` runs in memory over the whole catalog; never over a page
 - **NativeTabs** — `expo-router/native-tabs` for native tab behavior on iOS/Android (Android `md` icons require `expo-symbols`)
 - **No external state manager** — React Context is sufficient
 - **`storage.ts` abstraction** — drop-in swap point for MMKV
@@ -104,8 +105,4 @@ src/
 
 ## Known tech debt
 
-1. `src/styles/` — screen styles live here instead of co-located next to each screen. Before deleting, migrate all `@/styles/screens/*` imports into files next to their respective screens, then `git rm -r src/styles/`
-2. `src/components/species/ReportModal.tsx` — delete with `git rm` (re-export; impl in `ReportModal/`)
-3. `searchSpecies` — not scalable beyond ~500 docs; consider Algolia
-4. `preferencesStyles.ts` — uses hardcoded values instead of `Spacing`/`FontSize`
-5. No tests — add `jest` + `jest-expo`
+See `docs/IMPROVEMENTS.md`.

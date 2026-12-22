@@ -109,21 +109,13 @@ node scripts/import-species.js --write --force
 
 ## Firestore indexes
 
-Composite indexes are needed for filtered + ordered queries. If you see an index error in the console, follow the link provided by Firebase to create it.
-
-Queries in use:
-
-| Query                                                  | Index required         |
-| ------------------------------------------------------ | ---------------------- |
-| `orderBy('commonName') + limit(20)`                    | Default (auto-created) |
-| `where('regions', 'array-contains', v) + orderBy(...)` | Composite              |
-| `where('featured', '==', true) + limit(10)`            | Single field           |
+None needed: the app downloads the whole `species` collection and filters in memory.
 
 ---
 
 ## Firestore security rules
 
-See `firestore.rules` at the root. Current rules: public read, authenticated write.
+`firestore.rules` at the root is the source of truth. Species are public to read and written only by the admin scripts; `reports` is create-only with validated fields. The file does not publish itself: paste it in Firebase Console > Firestore Database > Rules after changing it.
 
 ---
 
@@ -169,6 +161,12 @@ Read the target SDK's changelog on [expo.dev/changelog](https://expo.dev/changel
 ---
 
 ## EAS Build
+
+`.env` is gitignored, so EAS builders do not receive it. Create the Firebase variables once per environment (the build fails with a clear message without them):
+
+```bash
+eas env:push --environment production --path .env   # repeat for preview / development
+```
 
 ```bash
 # Development build (includes native modules)

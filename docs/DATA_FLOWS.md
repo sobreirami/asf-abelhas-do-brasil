@@ -1,25 +1,29 @@
 # ASF Abelhas do Brasil — Data Flows
 
-## Species list (HomeScreen)
+## Species catalog
 
 ```
-HomeScreen (mount)
-  ├── fetchFeaturedSpecies()
-  │     ├── Firestore: where('featured', '==', true) + limit(10)
-  │     ├── cacheFeaturedSpecies(species)   → AsyncStorage
-  │     └── on error: getCachedFeaturedSpecies() → AsyncStorage
-  │
-  └── fetchSpecies(lastDoc?, filters?)
-        ├── Firestore: orderBy('commonName') + limit(20) + optional filters
-        ├── cacheSpeciesList(species)        → AsyncStorage (first page, no filters only)
-        └── on error: getCachedSpeciesList() → AsyncStorage
+SpeciesProvider (app start)
+  ├── getCachedCatalog()          → AsyncStorage, shown immediately
+  └── no cache, or cache older than 24h → fetchCatalog()
+        ├── getDocsFromServer(species)  → every document, sorted by commonName (pt-BR)
+        ├── cacheCatalog(species)       → AsyncStorage
+        └── on error: keeps the cached list, sets `error`
+
+useSpecies() → { species, featuredSpecies, loading, error, refresh }
+  used by the gallery, the conservation tab and the species detail screen
+Pull-to-refresh in the gallery → refresh() → always downloads
 ```
+
+Search, filters and conservation stats run in memory, so they need every species: never feed them a page of the collection.
 
 ---
 
 ## Offline strategy
 
-**Online-first with fallback:** every read attempts Firebase first. On network error, the last cached response is returned. Cache is updated on every successful first-page fetch (no filters, no pagination cursor).
+**Cache first, refreshed every 24 hours.** Use `getDocsFromServer` / `getDocFromServer`, not `getDocs`: offline, `getDocs` resolves with an empty snapshot instead of failing, which would overwrite the cache with nothing.
+
+`clearSpeciesCache()` removes downloaded species only. Preferences, favorites and the onboarding flag are kept.
 
 ---
 
@@ -32,7 +36,7 @@ FilterContext
 
 HomeScreen
   useFocusEffect (useCallback) → applies pendingTagFilter on screen focus
-  useEffect([species, activeFilters]) → applyFilters() runs client-side
+  useMemo([species, activeFilters, searchText]) → filterSpecies() runs client-side
 
 FiltersScreen (modal)
   → updates activeFilters in context → HomeScreen re-renders
@@ -42,26 +46,13 @@ Client-side filters applied in-memory:
 
 | Filter               | Source                                             |
 | -------------------- | -------------------------------------------------- |
-| `searchText`         | commonName / scientificName contains match         |
+| `searchText`         | names contain the text, ignoring case and accents  |
 | `temperament`        | exact match (`docile` / `defensive` / `caustic`)   |
 | `sociality`          | exact match (`eusocial` / `solitary` / `communal`) |
 | `regions`            | array-contains-any                                 |
 | `biomes`             | array-contains-any                                 |
 | `conservationStatus` | exact match                                        |
 | `tags`               | array-contains-any                                 |
-
-> `region` is also sent to Firestore as a query constraint when present — all others are applied client-side only.
-
----
-
-## Search
-
-`searchSpecies(term)` in `speciesService.ts`:
-
-1. Checks AsyncStorage cache first (avoids full Firestore read)
-2. If cache is empty, fetches all documents and filters client-side
-
-> Not scalable beyond ~500 documents. See [IMPROVEMENTS.md](IMPROVEMENTS.md) for Algolia/index alternatives.
 
 ---
 
@@ -115,11 +106,11 @@ HomeScreen
   └── SpeciesCard (thumbnail)
         └── onPress → router.push('/species/{id}')
               └── SpeciesDetailScreen
-                    ├── fetchSpeciesById(id)    ← Firestore, no cache
+                    ├── useSpecies() catalog    ← fetchSpeciesById(id) only when missing from it
                     ├── PhotoCarousel           ← photoGallery[]
                     ├── tag press
                     │     └── setPendingTagFilter(tag)
-                    │           └── router.back()
+                    │           └── router.dismissTo('/(tabs)')
                     │                 └── HomeScreen useFocusEffect applies tag filter
                     └── ReportModal (bottom sheet)
                           └── addDoc(collection 'reports'), …

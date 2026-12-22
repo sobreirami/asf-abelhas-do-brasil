@@ -73,6 +73,7 @@ Merge to `main` via PR. No force-push to `main`.
 npm run lint          # no errors allowed
 npm run format:check  # no formatting issues
 npm run type:check    # no TypeScript errors
+npm test              # all tests pass
 ```
 
 ---

@@ -41,11 +41,12 @@ src/
 ├── contexts/               ← React 19 Contexts
 │   ├── ThemeContext.tsx     ← light / dark / auto
 │   ├── LanguageContext.tsx  ← active language + translations
-│   └── FilterContext.tsx   ← gallery filter state
+│   ├── FilterContext.tsx   ← gallery filter state
+│   └── SpeciesContext.tsx  ← whole species catalog, shared by every screen
 │
 ├── services/               ← Data access layer
 │   ├── firebase.ts         ← Firebase init (reads from expo-constants)
-│   ├── speciesService.ts   ← Firestore CRUD for species
+│   ├── speciesService.ts   ← Firestore reads (whole catalog, single species)
 │   ├── cacheService.ts     ← AsyncStorage offline cache
 │   ├── favoritesService.ts ← Local favorites
 │   ├── preferencesService.ts
@@ -56,7 +57,9 @@ src/
 │   └── species.ts          ← Domain interfaces (Species, SpeciesFilter, …)
 │
 ├── constants/
-│   └── theme.ts            ← Colors, Spacing, Typography — single source of truth
+│   ├── theme.ts            ← Colors, Spacing, Typography — single source of truth
+│   ├── conservation.ts     ← status order, colors and threatened set
+│   └── links.ts            ← site, privacy policy, repository and store URLs
 │
 ├── hooks/
 │   ├── useColorScheme.ts   ← Reads from ThemeContext
@@ -69,14 +72,12 @@ src/
 │
 ├── styles/                 ← Screen styles (legacy; target: co-locate next to screens)
 │   └── screens/
-│       ├── onboardingStyles.ts
 │       └── tabs/
-│           ├── homeStyles.ts
-│           ├── aboutStyles.ts
 │           └── preferencesStyles.ts
 │
 └── utils/
-    └── haptics.ts          ← Haptic feedback wrappers
+    ├── haptics.ts          ← Haptic feedback wrappers
+    └── speciesFilters.ts   ← pure search/filter functions (unit tested)
 ```
 
 At the project root:
@@ -116,12 +117,14 @@ scripts/
   // outermost — sets locale before theme reads preferences
   <ThemeProvider>
     <FilterProvider>
-      <NavigationThemeProvider>
-        {' '}
-        // react-navigation dark/light
-        <Stack />
-        <StatusBar />
-      </NavigationThemeProvider>
+      <SpeciesProvider>
+        <NavigationThemeProvider>
+          {' '}
+          // react-navigation dark/light
+          <Stack />
+          <StatusBar />
+        </NavigationThemeProvider>
+      </SpeciesProvider>
     </FilterProvider>
   </ThemeProvider>
 </LanguageProvider>
@@ -147,10 +150,10 @@ Simple, single-file components live in `components/ui/`.
 
 ## Architecture decisions
 
-| Decision                           | Rationale                                                                                               |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Online-first with offline fallback | Always fetches from Firebase; falls back to AsyncStorage cache on error                                 |
-| Client-side filters                | Applied in-memory over the loaded list (Firestore queries only for `region`)                            |
-| NativeTabs                         | `expo-router/native-tabs` gives native iOS/Android tab feel (Android `md` icons require `expo-symbols`) |
-| No external state manager          | React Context is sufficient for the current scope                                                       |
-| `storage.ts` abstraction           | Drop-in swap point for MMKV when native builds are available                                            |
+| Decision                   | Rationale                                                                                               |
+| -------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Whole catalog, cache first | Shows the cached catalog at once, downloads all species when it is older than 24h or on pull-to-refresh |
+| Client-side filters        | Applied in-memory over the whole catalog (`src/utils/speciesFilters.ts`)                                |
+| NativeTabs                 | `expo-router/native-tabs` gives native iOS/Android tab feel (Android `md` icons require `expo-symbols`) |
+| No external state manager  | React Context is sufficient for the current scope                                                       |
+| `storage.ts` abstraction   | Drop-in swap point for MMKV when native builds are available                                            |
