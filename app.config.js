@@ -13,7 +13,7 @@ module.exports = {
   expo: {
     name: 'Abelhas do Brasil',
     slug: 'asf-abelhas-do-brasil',
-    version: '1.0.0-rc2',
+    version: '1.0.0',
     orientation: 'portrait',
     icon: './assets/images/icon.png',
     scheme: 'asfabelhasdobrasil',
