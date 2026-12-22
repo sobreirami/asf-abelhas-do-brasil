@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - 'web/**'
+      - 'scripts/build-species-pages.js'
+      - 'scripts/species-data.json'
+      - '.github/workflows/deploy-web.yml'
 
 permissions:
   contents: write
@@ -15,6 +18,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Build species pages
+        run: node scripts/build-species-pages.js
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
