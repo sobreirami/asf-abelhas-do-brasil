@@ -2,10 +2,16 @@ const { config } = require('dotenv');
 
 config(); // load .env into process.env
 
+// .env is gitignored, so EAS builders only see variables created with `eas env:push`.
+// Fail the build instead of shipping an app that cannot reach Firebase.
+if (process.env.EAS_BUILD && !process.env.FIREBASE_PROJECT_ID) {
+  throw new Error('Missing FIREBASE_* variables on EAS. See docs/SETUP.md > EAS Build.');
+}
+
 /** @type {{ expo: import('expo/config').ExpoConfig }} */
 module.exports = {
   expo: {
-    name: 'AbelhasDoBrasil',
+    name: 'Abelhas do Brasil',
     slug: 'asf-abelhas-do-brasil',
     version: '1.0.0-rc2',
     orientation: 'portrait',
