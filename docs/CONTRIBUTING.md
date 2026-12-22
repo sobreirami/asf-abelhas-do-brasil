@@ -63,7 +63,7 @@ BREAKING CHANGE: tab routes renamed — /gallery is now /
 | `fix/<name>`   | Bug fixes                 |
 | `chore/<name>` | Maintenance, deps, config |
 
-Merge to `main` via PR. No force-push to `main`.
+Finished work can be pushed straight to `main` once the checks below pass. No force-push to `main`.
 
 ---
 
