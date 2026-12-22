@@ -29,11 +29,4 @@ export const storageAdapter = {
   multiRemove: async (keys: string[]): Promise<void> => {
     await Promise.all(keys.map((key) => AsyncStorage.removeItem(key)));
   },
-
-  /**
-   * Limpa todo o storage
-   */
-  clear: async (): Promise<void> => {
-    await AsyncStorage.clear();
-  },
 };

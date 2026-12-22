@@ -24,6 +24,10 @@ export default {
     all: 'Todos',
     viewBiomes: 'Ver biomas',
     searchPlaceholder: 'Buscar especie, bioma…',
+    resultSingular: 'resultado',
+    resultPlural: 'resultados',
+    loadErrorTitle: 'No se pudo cargar',
+    loadErrorDescription: 'Verifique su conexión e intente de nuevo.',
   },
 
   // Species Detail
@@ -52,6 +56,7 @@ export default {
     rationalBox: 'Caja Racional',
     trapNest: 'Nido Trampa',
     shareOpenIn: 'Abrir en la app:',
+    share: 'Compartir',
   },
 
   // Preferences Screen
@@ -104,16 +109,14 @@ export default {
   // Conservation Tab
   conservationTab: {
     title: 'Conservación',
-    subtitle: 'Protección de las abejas nativas',
-    heroLabel: 'especies amenazadas',
-    heroOf: 'de',
-    heroSub: 'ya necesitan atención urgente',
-    safe: 'especies están protegidas',
-    distributionTitle: 'Distribución por Estado',
+    subtitle: 'Cómo están las abejas nativas.',
+    threatTitle: '{count} de {total} especies ya están amenazadas',
+    threatBody:
+      'La deforestación, los plaguicidas y la pérdida de hábitat presionan a las poblaciones. Conocerlas es el primer paso para protegerlas.',
+    closingNote:
+      'Los estados siguen criterios de la UICN. Criar abejas sin aguijón con responsabilidad ayuda a preservar cada especie.',
+    iucnLink: 'Más información sobre los criterios de la UICN',
     viewInGallery: 'Ver en galería',
-    speciesSingular: '1 especie',
-    speciesPlural: 'especies',
-    loadingError: 'No se pudieron cargar los datos',
   },
 
   // Settings Screen
@@ -124,7 +127,6 @@ export default {
     language: 'Idioma',
     offlineStorage: 'Almacenamiento sin conexión',
     rateApp: 'Calificar la app',
-    termsOfUse: 'Términos de uso',
     privacyPolicy: 'Política de privacidad',
     showScientificNames: 'Nombres Científicos',
     showScientificNamesDesc: 'Mostrar en cursiva en tarjetas y detalles',
@@ -148,6 +150,7 @@ export default {
     version: 'Versión',
     repository: 'Repositorio',
     credits: 'Créditos',
+    autoShort: 'Auto',
   },
 
   // Biomes
@@ -170,38 +173,18 @@ export default {
 
   // About Screen
   about: {
-    title: 'Acerca de',
-    subtitle: 'Abejas Nativas & App',
-    stinglessBeesTitle: '🐝 Abejas Sin Aguijón',
-    stinglessBeesDescription:
-      'Las abejas sin aguijón son un grupo de abejas nativas de Brasil, con más de 300 especies catalogadas. A diferencia de las abejas europeas (Apis mellifera), las abejas sin aguijón no tienen aguijón funcional, lo que las hace mansas y seguras para la cría urbana y doméstica.',
-    importanceTitle: '🌱 ¿Por qué son importantes?',
-    pollinationTitle: 'Polinización',
-    pollinationDescription:
-      'Responsables de hasta el 90% de la polinización de plantas nativas brasileñas.',
-    biodiversityTitle: 'Biodiversidad',
-    biodiversityDescription:
-      'Esenciales para el mantenimiento de los ecosistemas y la Mata Atlántica.',
-    medicinalHoneyTitle: 'Miel Medicinal',
-    medicinalHoneyDescription:
-      'Producen miel con propiedades medicinales reconocidas por la ciencia.',
-    meliponicultureTitle: 'Meliponicultura',
-    meliponicultureDescription: 'Pueden criarse en casa, patios e incluso en apartamentos.',
-    conservationTitle: '🛡️ Estado de Conservación',
-    conservationDescription:
-      'Muchas especies están amenazadas debido a la deforestación, uso de plaguicidas y pérdida de hábitat. Esta app ayuda a difundir información sobre estas especies y crear conciencia sobre la importancia de su conservación.',
-    appTitle: '📱 Sobre la Aplicación',
-    appDescription:
-      'ASF Abejas Nativas es una aplicación educativa desarrollada como proyecto de portafolio.',
-    appObjective: 'Objetivo:',
-    appObjectiveText:
-      'Difundir información sobre las abejas sin aguijón brasileñas, sus características, regiones de ocurrencia y estado de conservación.',
-    techStack: 'Stack Tecnológico:',
-    developerTitle: '👨‍💻 Desarrollador',
-    developerDescription:
-      'Proyecto desarrollado con ❤️ por un desarrollador apasionado por la tecnología y la naturaleza brasileña.',
-    footerVersion: 'Versión 1.0.0 • 2026',
-    footerDisclaimer: 'Datos e imágenes con fines educativos',
+    tagline:
+      'Una guía de bolsillo de las abejas nativas sin aguijón — para conocer, valorar y proteger.',
+    stinglessBeesTitle: 'Abejas Sin Aguijón',
+    stinglessBeesText:
+      'Las abejas sin aguijón (meliponinos) son nativas de Brasil y viven en colonias organizadas. Mansas y seguras de criar, son piezas clave de la meliponicultura.',
+    importanceTitle: '¿Por qué son importantes?',
+    importanceText:
+      'Polinizan plantas nativas y cultivos agrícolas, sosteniendo la biodiversidad y la producción de alimentos. Sin ellas, ecosistemas enteros colapsan.',
+    conservationText:
+      'Muchas especies están amenazadas por la deforestación, los plaguicidas y la pérdida de hábitat. Conocer cada una es el primer paso para protegerlas.',
+    madeWith: 'Hecho con ❤️ para la biodiversidad brasileña',
+    educational: 'Proyecto educativo',
   },
 
   // Theme Options
@@ -231,8 +214,6 @@ export default {
     apply: 'Aplicar Filtros',
     clear: 'Limpiar',
     advancedFiltersTitle: 'Filtros Avanzados',
-    searchByName: 'Buscar por Nombre',
-    searchPlaceholderAdvanced: 'Nombre común o científico...',
   },
 
   // Photo Gallery
@@ -280,6 +261,8 @@ export default {
     externalLinkTitle: 'Abrir Enlace Externo',
     externalLinkMessage: 'Serás redirigido a un sitio externo. ¿Deseas continuar?',
     externalLinkContinue: 'Continuar',
+    retry: 'Intentar de nuevo',
+    linkError: 'No se pudo abrir el enlace.',
   },
 
   // Alerts

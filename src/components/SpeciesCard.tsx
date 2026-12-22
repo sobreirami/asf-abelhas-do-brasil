@@ -1,3 +1,4 @@
+import { CONSERVATION_COLORS } from '@/constants/conservation';
 import { BorderRadius, Colors, FontSize, FontWeight, Shadows, Spacing } from '@/constants/theme';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -14,15 +15,6 @@ interface SpeciesCardProps {
   index: number;
 }
 
-const CONSERVATION_COLORS: Record<string, string> = {
-  'least-concern': '#6FCF73',
-  vulnerable: '#FFCB4D',
-  endangered: '#F0726A',
-  'critically-endangered': '#F0726A',
-  'data-deficient': '#9EAB90',
-  'not-evaluated': '#9EAB90',
-};
-
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 function SpeciesCardBase({ species, onPress, index }: SpeciesCardProps) {
@@ -37,11 +29,8 @@ function SpeciesCardBase({ species, onPress, index }: SpeciesCardProps) {
 
   const [thumbnailError, setThumbnailError] = useState(false);
 
-  const statusKey = species.conservationStatus ?? '';
-  const statusLabel = statusKey
-    ? (t.conservation[statusKey as keyof typeof t.conservation] ?? '')
-    : '';
-  const badgeColor = CONSERVATION_COLORS[statusKey] ?? colors.icon;
+  const statusLabel = t.conservation[species.conservationStatus];
+  const badgeColor = CONSERVATION_COLORS[species.conservationStatus];
 
   return (
     <AnimatedPressable
@@ -62,7 +51,6 @@ function SpeciesCardBase({ species, onPress, index }: SpeciesCardProps) {
           style={styles.image}
           contentFit="cover"
           transition={300}
-
           onError={() => setThumbnailError(true)}
         />
         {/* Badge de conservação no canto superior esquerdo */}
@@ -103,7 +91,7 @@ function SpeciesCardBase({ species, onPress, index }: SpeciesCardProps) {
 
 const SpeciesCard = React.memo(
   SpeciesCardBase,
-  (prev, next) => prev.species.id === next.species.id && prev.index === next.index
+  (prev, next) => prev.species === next.species && prev.index === next.index
 );
 export default SpeciesCard;
 

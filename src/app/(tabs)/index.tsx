@@ -6,8 +6,7 @@ import {
 } from '@/utils/haptics';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { DocumentData, QueryDocumentSnapshot } from 'firebase/firestore';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   FlatList,
   Pressable,
@@ -24,17 +23,19 @@ import { Image } from 'expo-image';
 import FeaturedCarousel from '@/components/home/FeaturedCarousel';
 import SpeciesCard from '@/components/SpeciesCard';
 import HoneycombPattern from '@/components/ui/HoneycombPattern';
+import { Button } from '@/components/ui';
 import EmptyState from '@/components/ui/EmptyState';
 import SkeletonLoader, {
   SkeletonFeaturedCarousel,
   SkeletonSpeciesCard,
 } from '@/components/ui/SkeletonLoader';
 import { BorderRadius, Colors, FontSize, FontWeight, Spacing } from '@/constants/theme';
-import { FilterOptions, useFilter } from '@/contexts/FilterContext';
+import { useFilter } from '@/contexts/FilterContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useSpecies } from '@/contexts/SpeciesContext';
 import { useColorScheme } from '@/hooks/useColorScheme';
-import { fetchFeaturedSpecies, fetchSpecies } from '@/services/speciesService';
 import { Species } from '@/types/species';
+import { countActiveFilters, filterSpecies } from '@/utils/speciesFilters';
 
 const BIOME_CHIPS = ['Mata Atlântica', 'Cerrado', 'Amazônia', 'Caatinga'];
 
@@ -128,7 +129,12 @@ function HomeListHeader({
             returnKeyType="search"
           />
           {searchInput ? (
-            <Pressable onPress={onSearchClear}>
+            <Pressable
+              onPress={onSearchClear}
+              hitSlop={12}
+              accessibilityRole="button"
+              accessibilityLabel={t.filters.clear}
+            >
               <Ionicons name="close-circle" size={20} color={colors.textFaint} />
             </Pressable>
           ) : null}
@@ -218,13 +224,8 @@ export default function HomeScreen() {
   const { pendingTagFilter, setPendingTagFilter, activeFilters, setActiveFilters } = useFilter();
   const params = useLocalSearchParams<{ tag?: string }>();
 
-  const [species, setSpecies] = useState<Species[]>([]);
-  const [featuredSpecies, setFeaturedSpecies] = useState<Species[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { species, featuredSpecies, loading, error, refresh } = useSpecies();
   const [refreshing, setRefreshing] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [lastDoc, setLastDoc] = useState<QueryDocumentSnapshot<DocumentData> | null>(null);
-  const [hasMore, setHasMore] = useState(true);
   const [searchText, setSearchText] = useState('');
   const [searchInput, setSearchInput] = useState('');
   const searchDebounceRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -242,84 +243,16 @@ export default function HomeScreen() {
     }, [pendingTagFilter, params.tag, setPendingTagFilter, setActiveFilters])
   );
 
-  const loadInitialData = useCallback(async () => {
-    try {
-      setLoading(true);
-      try {
-        const featured = await fetchFeaturedSpecies();
-        setFeaturedSpecies(featured);
-      } catch {
-        setFeaturedSpecies([]);
-      }
-      const result = await fetchSpecies();
-      setSpecies(result.species);
-      setLastDoc(result.lastVisible);
-      setHasMore(result.species.length >= 20);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadInitialData();
-  }, [loadInitialData]);
-
-  const filteredSpecies = useMemo(() => {
-    let filtered = [...species];
-
-    const search = searchText.trim().toLowerCase();
-    if (search) {
-      filtered = filtered.filter(
-        (s) =>
-          s.commonName.toLowerCase().includes(search) ||
-          s.scientificName.toLowerCase().includes(search) ||
-          (s.otherNames ?? []).some((name) => name.toLowerCase().includes(search))
-      );
-    }
-    if (activeFilters.biomes && activeFilters.biomes.length > 0) {
-      filtered = filtered.filter((s) =>
-        activeFilters.biomes!.some((biome) => s.biomes?.includes(biome))
-      );
-    }
-    if (activeFilters.temperament) {
-      filtered = filtered.filter((s) => s.temperament === activeFilters.temperament);
-    }
-    if (activeFilters.sociality) {
-      filtered = filtered.filter((s) => s.sociality === activeFilters.sociality);
-    }
-    if (activeFilters.regions && activeFilters.regions.length > 0) {
-      filtered = filtered.filter((s) =>
-        activeFilters.regions!.some((region) => s.regions.includes(region))
-      );
-    }
-    if (activeFilters.conservationStatus) {
-      filtered = filtered.filter((s) => s.conservationStatus === activeFilters.conservationStatus);
-    }
-    if (activeFilters.tags && activeFilters.tags.length > 0) {
-      filtered = filtered.filter((s) => activeFilters.tags!.some((tag) => s.tags?.includes(tag)));
-    }
-
-    return filtered;
-  }, [species, activeFilters, searchText]);
-
-  const loadMoreSpecies = useCallback(async () => {
-    if (loadingMore || !hasMore || !lastDoc) return;
-    try {
-      setLoadingMore(true);
-      const result = await fetchSpecies(lastDoc);
-      setSpecies((prev) => [...prev, ...result.species]);
-      setLastDoc(result.lastVisible);
-      setHasMore(result.species.length >= 20);
-    } finally {
-      setLoadingMore(false);
-    }
-  }, [loadingMore, hasMore, lastDoc]);
+  const filteredSpecies = useMemo(
+    () => filterSpecies(species, activeFilters, searchText),
+    [species, activeFilters, searchText]
+  );
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await loadInitialData();
+    await refresh();
     setRefreshing(false);
-  }, [loadInitialData]);
+  }, [refresh]);
 
   const handleSearchChange = useCallback((text: string) => {
     setSearchInput(text);
@@ -347,21 +280,8 @@ export default function HomeScreen() {
     setSearchInput('');
   }, [setActiveFilters]);
 
-  const hasActiveFilters =
-    !!searchInput.trim() ||
-    Object.keys(activeFilters).some((key) => {
-      const val = activeFilters[key as keyof FilterOptions];
-      return Array.isArray(val) ? val.length > 0 : val !== undefined;
-    });
-
-  const activeFilterCount = [
-    activeFilters.temperament,
-    activeFilters.sociality,
-    activeFilters.regions?.length,
-    activeFilters.biomes?.length,
-    activeFilters.conservationStatus,
-    activeFilters.tags?.length,
-  ].filter(Boolean).length;
+  const activeFilterCount = countActiveFilters(activeFilters);
+  const hasActiveFilters = !!searchInput.trim() || activeFilterCount > 0;
 
   const activeBiome =
     activeFilters.biomes && activeFilters.biomes.length === 1 ? activeFilters.biomes[0] : null;
@@ -386,7 +306,7 @@ export default function HomeScreen() {
   const showFeatured = !searchText.trim() && !hasActiveFilters;
   const resultsLabel =
     searchText || hasActiveFilters
-      ? `${filteredSpecies.length} resultado${filteredSpecies.length === 1 ? '' : 's'}`
+      ? `${filteredSpecies.length} ${filteredSpecies.length === 1 ? t.home.resultSingular : t.home.resultPlural}`
       : t.home.allSpecies;
 
   // Pre-rendered element with a stable component type (HomeListHeader defined outside).
@@ -469,17 +389,17 @@ export default function HomeScreen() {
     []
   );
 
-  const renderFooter = useCallback(() => {
-    if (!loadingMore) return null;
-    return (
-      <View style={styles.footer}>
-        <SkeletonLoader height={140} />
-      </View>
-    );
-  }, [loadingMore]);
-
   const renderEmpty = useCallback(() => {
-    if (loading) return null;
+    if (error && species.length === 0) {
+      return (
+        <EmptyState
+          icon="cloud-offline-outline"
+          title={t.home.loadErrorTitle}
+          description={t.home.loadErrorDescription}
+          action={<Button label={t.common.retry} onPress={onRefresh} loading={refreshing} />}
+        />
+      );
+    }
     return (
       <EmptyState
         icon="search"
@@ -499,7 +419,7 @@ export default function HomeScreen() {
         }
       />
     );
-  }, [loading, hasActiveFilters, clearFilters, t, colors]);
+  }, [error, species.length, onRefresh, refreshing, hasActiveFilters, clearFilters, t, colors]);
 
   return (
     <SafeAreaView
@@ -540,10 +460,7 @@ export default function HomeScreen() {
           renderItem={renderItem}
           keyExtractor={(item) => `${item[0].id}-${item[1]?.id ?? 'empty'}`}
           ListHeaderComponent={listHeader}
-          ListFooterComponent={renderFooter}
           ListEmptyComponent={renderEmpty}
-          onEndReached={loadMoreSpecies}
-          onEndReachedThreshold={0.5}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
@@ -707,7 +624,6 @@ const styles = StyleSheet.create({
   },
   gridCell: { flex: 1 },
 
-  footer: { padding: Spacing.lg },
   emptyBtn: {
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.lg,

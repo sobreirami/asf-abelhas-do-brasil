@@ -1,32 +1,35 @@
+import Constants from 'expo-constants';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { ImpactFeedbackStyle } from 'expo-haptics';
 import { router, Stack } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { PLAY_STORE_URL, PRIVACY_POLICY_URL } from '@/constants/links';
 import { FontWeight } from '@/constants/theme';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
-import { useColorScheme } from '@/hooks/useColorScheme';
 import { useThemeColors } from '@/hooks/useThemeColors';
-import { clearAllCache } from '@/services/cacheService';
+import { clearSpeciesCache } from '@/services/cacheService';
 import { LanguageCode } from '@/services/languageService';
 import { ThemePreference } from '@/services/preferencesService';
 import { triggerHaptic } from '@/utils/haptics';
 
 export default function SettingsScreen() {
   const colors = useThemeColors();
-  const { language, setLanguagePreference, t } = useLanguage();
+  const { languagePreference, setLanguagePreference, t } = useLanguage();
   const { themePreference, setThemePreference } = useTheme();
-  const colorScheme = useColorScheme();
-  const activeTheme = themePreference === 'auto' ? colorScheme : themePreference;
 
   const [cleared, setCleared] = useState(false);
 
+  const openLink = (url: string) => {
+    Linking.openURL(url).catch(() => Alert.alert(t.common.error, t.common.linkError));
+  };
+
   const handleClearCache = async () => {
     await triggerHaptic(ImpactFeedbackStyle.Medium);
-    await clearAllCache();
+    await clearSpeciesCache();
     setCleared(true);
     Alert.alert(t.alerts.clearCacheTitle, t.alerts.clearCacheMessage, [{ text: t.common.ok }]);
   };
@@ -66,16 +69,16 @@ export default function SettingsScreen() {
               colors={colors}
               control={
                 <SegmentedControl
-                  value={language === 'pt-BR' ? 'pt' : language === 'es' ? 'es' : 'en'}
+                  value={languagePreference}
                   options={[
-                    { value: 'pt', label: 'PT' },
+                    { value: 'auto', label: t.settings.autoShort },
+                    { value: 'pt-BR', label: 'PT' },
                     { value: 'en', label: 'EN' },
                     { value: 'es', label: 'ES' },
                   ]}
                   onChange={async (v) => {
                     await triggerHaptic(ImpactFeedbackStyle.Light);
-                    const code: LanguageCode = v === 'pt' ? 'pt-BR' : v === 'es' ? 'es' : 'en';
-                    setLanguagePreference(code);
+                    setLanguagePreference(v as LanguageCode);
                   }}
                   colors={colors}
                 />
@@ -92,8 +95,9 @@ export default function SettingsScreen() {
               colors={colors}
               control={
                 <SegmentedControl
-                  value={activeTheme ?? 'light'}
+                  value={themePreference}
                   options={[
+                    { value: 'auto', label: t.settings.autoShort },
                     { value: 'light', label: t.theme.light },
                     { value: 'dark', label: t.theme.dark },
                   ]}
@@ -145,14 +149,7 @@ export default function SettingsScreen() {
               icon="star-outline"
               label={t.settings.rateApp}
               colors={colors}
-              onClick={() => {}}
-              control={<Ionicons name="chevron-forward" size={18} color={colors.textFaint} />}
-            />
-            <SettingsRow
-              icon="document-text-outline"
-              label={t.settings.termsOfUse}
-              colors={colors}
-              onClick={() => {}}
+              onClick={() => openLink(PLAY_STORE_URL)}
               control={<Ionicons name="chevron-forward" size={18} color={colors.textFaint} />}
             />
             <SettingsRow
@@ -160,7 +157,7 @@ export default function SettingsScreen() {
               label={t.settings.privacyPolicy}
               last
               colors={colors}
-              onClick={() => {}}
+              onClick={() => openLink(PRIVACY_POLICY_URL)}
               control={<Ionicons name="chevron-forward" size={18} color={colors.textFaint} />}
             />
           </SettingsGroup>
@@ -168,10 +165,10 @@ export default function SettingsScreen() {
           {/* Rodapé */}
           <View style={styles.footer}>
             <Text style={[styles.footerTagline, { color: colors.textMuted }]}>
-              Feito com ❤️ para a biodiversidade brasileira
+              {t.about.madeWith}
             </Text>
             <Text style={[styles.footerVersion, { color: colors.textFaint }]}>
-              {t.settings.version} 1.0 · Projeto educativo
+              {t.settings.version} {Constants.expoConfig?.version} · {t.about.educational}
             </Text>
           </View>
         </ScrollView>

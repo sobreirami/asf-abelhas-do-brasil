@@ -36,13 +36,6 @@ export const styles = StyleSheet.create({
     fontWeight: FontWeight.bold,
     marginBottom: Spacing.md,
   },
-  searchInput: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.md,
-    borderRadius: BorderRadius.md,
-    fontSize: FontSize.md,
-    borderWidth: 1,
-  },
   chipContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',

@@ -5,7 +5,7 @@ import { Colors } from '@/constants/theme';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useColorScheme as useDeviceColorScheme } from '@/hooks/useColorScheme';
-import { clearAllCache } from '@/services/cacheService';
+import { clearSpeciesCache } from '@/services/cacheService';
 import { clearFavorites } from '@/services/favoritesService';
 import {
   LanguageCode,
@@ -62,7 +62,7 @@ export default function PreferencesScreen() {
         text: t.filters.clear,
         style: 'destructive',
         onPress: async () => {
-          await clearAllCache();
+          await clearSpeciesCache();
           Alert.alert(t.common.success, t.alerts.clearCacheSuccess);
         },
       },
@@ -76,7 +76,7 @@ export default function PreferencesScreen() {
         text: t.alerts.clearAllDataConfirm,
         style: 'destructive',
         onPress: async () => {
-          await clearAllCache();
+          await clearSpeciesCache();
           await clearFavorites();
           await clearPreferences();
           await storageAdapter.removeItem('@onboarding_completed');

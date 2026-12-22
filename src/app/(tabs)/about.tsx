@@ -1,16 +1,24 @@
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { Image } from 'expo-image';
+import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import HoneycombPattern from '@/components/ui/HoneycombPattern';
+import { REPOSITORY_URL, SITE_URL } from '@/constants/links';
 import { BorderRadius, Colors, FontSize, FontWeight, Spacing } from '@/constants/theme';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { useColorScheme } from '@/hooks/useColorScheme';
 
 export default function AboutScreen() {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme ?? 'dark'];
+  const { t } = useLanguage();
+
+  const openLink = (url: string) => {
+    Linking.openURL(url).catch(() => Alert.alert(t.common.error, t.common.linkError));
+  };
 
   return (
     <SafeAreaView
@@ -28,7 +36,7 @@ export default function AboutScreen() {
               { backgroundColor: colors.surfaceElevated, borderColor: colors.border },
             ]}
             accessibilityRole="button"
-            accessibilityLabel="Configurações"
+            accessibilityLabel={t.settings.title}
           >
             <Ionicons name="settings-outline" size={21} color={colors.text} />
           </Pressable>
@@ -40,7 +48,7 @@ export default function AboutScreen() {
             />
             <Text style={[styles.heroTitle, { color: colors.text }]}>ASF Abelhas do Brasil</Text>
             <Text style={[styles.heroSubtitle, { color: colors.textMuted }]}>
-              Um guia de bolso das abelhas sem ferrão nativas — para conhecer, valorizar e proteger.
+              {t.about.tagline}
             </Text>
           </View>
         </View>
@@ -48,15 +56,15 @@ export default function AboutScreen() {
         <View style={styles.content}>
           <InfoCard
             emoji="🐝"
-            title="Abelhas Sem Ferrão"
-            text="As abelhas sem ferrão (meliponíneos) são nativas do Brasil e vivem em colônias organizadas. Mansas e seguras de criar, são peças-chave da meliponicultura."
+            title={t.about.stinglessBeesTitle}
+            text={t.about.stinglessBeesText}
             colors={colors}
           />
 
           <InfoCard
             emoji="🌱"
-            title="Por que são importantes?"
-            text="Polinizam plantas nativas e cultivos agrícolas, sustentando a biodiversidade e a produção de alimentos. Sem elas, ecossistemas inteiros entram em colapso."
+            title={t.about.importanceTitle}
+            text={t.about.importanceText}
             colors={colors}
           />
 
@@ -70,12 +78,11 @@ export default function AboutScreen() {
             <View style={styles.conservationHeader}>
               <Ionicons name="shield-checkmark" size={22} color={colors.error} />
               <Text style={[styles.conservationTitle, { color: colors.text }]}>
-                Status de Conservação
+                {t.species.conservationStatus}
               </Text>
             </View>
             <Text style={[styles.conservationText, { color: colors.textMuted }]}>
-              Muitas espécies estão ameaçadas pelo desmatamento, agrotóxicos e perda de habitat.
-              Conhecer cada uma é o primeiro passo para protegê-las.
+              {t.about.conservationText}
             </Text>
           </View>
 
@@ -87,27 +94,24 @@ export default function AboutScreen() {
             ]}
           >
             <Text style={[styles.creditsTagline, { color: colors.textMuted }]}>
-              Feito com ❤️ para a biodiversidade brasileira
+              {t.about.madeWith}
             </Text>
             <View style={styles.socialRow}>
               <SocialButton
                 icon="logo-github"
                 label="GitHub"
-                onPress={() =>
-                  Linking.openURL('https://github.com/sobreirami/asf-abelhas-do-brasil')
-                }
+                onPress={() => openLink(REPOSITORY_URL)}
                 colors={colors}
               />
               <SocialButton
-                icon="logo-linkedin"
-                label="LinkedIn"
-                onPress={() => Linking.openURL('https://linkedin.com')}
+                icon="globe-outline"
+                label="Site"
+                onPress={() => openLink(SITE_URL)}
                 colors={colors}
               />
-              <SocialButton icon="globe-outline" label="Site" onPress={() => {}} colors={colors} />
             </View>
             <Text style={[styles.version, { color: colors.textFaint }]}>
-              Versão 1.0 · Projeto educativo
+              {t.settings.version} {Constants.expoConfig?.version} · {t.about.educational}
             </Text>
           </View>
         </View>

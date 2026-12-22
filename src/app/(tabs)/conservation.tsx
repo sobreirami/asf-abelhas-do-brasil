@@ -1,54 +1,23 @@
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ExternalLink from '@/components/ui/ExternalLink';
 import HoneycombPattern from '@/components/ui/HoneycombPattern';
 import { BorderRadius, Colors, FontSize, FontWeight, Spacing } from '@/constants/theme';
+import {
+  CONSERVATION_COLORS,
+  CONSERVATION_STATUS_ORDER,
+  THREATENED_STATUSES,
+} from '@/constants/conservation';
 import { useFilter } from '@/contexts/FilterContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useSpecies } from '@/contexts/SpeciesContext';
 import { useColorScheme } from '@/hooks/useColorScheme';
-import { getCachedSpeciesList } from '@/services/cacheService';
-import { fetchSpecies } from '@/services/speciesService';
-import { Species } from '@/types/species';
-
-const STATUS_ORDER = [
-  'critically-endangered',
-  'endangered',
-  'vulnerable',
-  'data-deficient',
-  'least-concern',
-  'not-evaluated',
-] as const;
-
-type StatusKey = (typeof STATUS_ORDER)[number];
-
-const STATUS_COLORS: Record<StatusKey, string> = {
-  'critically-endangered': '#F0726A',
-  endangered: '#F0726A',
-  vulnerable: '#FFCB4D',
-  'data-deficient': '#9EAB90',
-  'least-concern': '#6FCF73',
-  'not-evaluated': '#9EAB90',
-};
-
-const STATUS_LABELS: Record<StatusKey, string> = {
-  'critically-endangered': 'Criticamente em Perigo',
-  endangered: 'Em Perigo',
-  vulnerable: 'Vulnerável',
-  'data-deficient': 'Dados Insuficientes',
-  'least-concern': 'Pouco Preocupante',
-  'not-evaluated': 'Não Avaliada',
-};
-
-const THREATENED_STATUSES = new Set<string>(['critically-endangered', 'endangered', 'vulnerable']);
-
-function consColor(status: string): string {
-  return STATUS_COLORS[status as StatusKey] ?? '#9EAB90';
-}
+import type { ConservationStatus, Species } from '@/types/species';
 
 function ConsSpeciesRow({
   species,
@@ -87,7 +56,7 @@ function ConsSpeciesRow({
         <View
           style={[
             styles.speciesStatusDot,
-            { backgroundColor: consColor(species.conservationStatus) },
+            { backgroundColor: CONSERVATION_COLORS[species.conservationStatus] },
           ]}
         />
       </View>
@@ -110,51 +79,29 @@ export default function ConservationScreen() {
   const { t } = useLanguage();
   const { setActiveFilters } = useFilter();
 
-  const [allSpecies, setAllSpecies] = useState<Species[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const load = async () => {
-      try {
-        const cached = await getCachedSpeciesList();
-        if (cached && cached.length > 0) {
-          setAllSpecies(cached);
-          setLoading(false);
-          return;
-        }
-        const result = await fetchSpecies();
-        setAllSpecies(result.species);
-      } catch {
-        setAllSpecies([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-    load();
-  }, []);
+  const { species: allSpecies, loading } = useSpecies();
 
   const grouped = useMemo(() => {
-    const map: Record<string, Species[]> = {};
+    const map: Partial<Record<ConservationStatus, Species[]>> = {};
     for (const s of allSpecies) {
       const key = s.conservationStatus || 'not-evaluated';
-      if (!map[key]) map[key] = [];
-      map[key].push(s);
+      (map[key] ??= []).push(s);
     }
     return map;
   }, [allSpecies]);
 
   const presentStatuses = useMemo(
-    () => STATUS_ORDER.filter((k) => grouped[k] && grouped[k].length > 0),
+    () => CONSERVATION_STATUS_ORDER.filter((k) => grouped[k]),
     [grouped]
   );
 
   const threatenedCount = useMemo(
-    () => allSpecies.filter((s) => THREATENED_STATUSES.has(s.conservationStatus ?? '')).length,
+    () => allSpecies.filter((s) => THREATENED_STATUSES.has(s.conservationStatus)).length,
     [allSpecies]
   );
 
   const handleViewInGallery = useCallback(
-    (status: string) => {
+    (status: ConservationStatus) => {
       setActiveFilters({ conservationStatus: status });
       router.push('/(tabs)');
     },
@@ -162,7 +109,7 @@ export default function ConservationScreen() {
   );
 
   const sections = useMemo(
-    () => presentStatuses.map((status) => ({ status, data: grouped[status] })),
+    () => presentStatuses.map((status) => ({ status, data: grouped[status] ?? [] })),
     [presentStatuses, grouped]
   );
 
@@ -171,9 +118,9 @@ export default function ConservationScreen() {
       <>
         <View style={styles.hero}>
           <HoneycombPattern opacity={0.05} color={colors.primary} />
-          <Text style={[styles.heroTitle, { color: colors.text }]}>Conservação</Text>
+          <Text style={[styles.heroTitle, { color: colors.text }]}>{t.conservationTab.title}</Text>
           <Text style={[styles.heroSubtitle, { color: colors.textMuted }]}>
-            Como estão as abelhas nativas.
+            {t.conservationTab.subtitle}
           </Text>
         </View>
 
@@ -190,11 +137,12 @@ export default function ConservationScreen() {
               </View>
               <View style={styles.threatText}>
                 <Text style={[styles.threatTitle, { color: colors.text }]}>
-                  {threatenedCount} de {allSpecies.length} espécies já estão ameaçadas
+                  {t.conservationTab.threatTitle
+                    .replace('{count}', String(threatenedCount))
+                    .replace('{total}', String(allSpecies.length))}
                 </Text>
                 <Text style={[styles.threatBody, { color: colors.textMuted }]}>
-                  Desmatamento, agrotóxicos e perda de habitat pressionam as populações. Conhecer é
-                  o primeiro passo para proteger.
+                  {t.conservationTab.threatBody}
                 </Text>
               </View>
             </View>
@@ -207,7 +155,7 @@ export default function ConservationScreen() {
                       key={k}
                       style={[
                         styles.distSegment,
-                        { flex: grouped[k].length, backgroundColor: STATUS_COLORS[k] },
+                        { flex: grouped[k]?.length, backgroundColor: CONSERVATION_COLORS[k] },
                       ]}
                     />
                   ))}
@@ -215,12 +163,14 @@ export default function ConservationScreen() {
                 <View style={styles.distLegend}>
                   {presentStatuses.map((k) => (
                     <View key={k} style={styles.legendItem}>
-                      <View style={[styles.legendDot, { backgroundColor: STATUS_COLORS[k] }]} />
+                      <View
+                        style={[styles.legendDot, { backgroundColor: CONSERVATION_COLORS[k] }]}
+                      />
                       <Text style={[styles.legendLabel, { color: colors.textMuted }]}>
-                        {STATUS_LABELS[k]}
+                        {t.conservation[k]}
                       </Text>
                       <Text style={[styles.legendCount, { color: colors.textFaint }]}>
-                        {grouped[k].length}
+                        {grouped[k]?.length}
                       </Text>
                     </View>
                   ))}
@@ -233,7 +183,7 @@ export default function ConservationScreen() {
         <View style={styles.groupsTopSpacer} />
       </>
     ),
-    [colors, grouped, presentStatuses, allSpecies.length, threatenedCount]
+    [colors, t, grouped, presentStatuses, allSpecies.length, threatenedCount]
   );
 
   const listFooter = useMemo(
@@ -244,42 +194,43 @@ export default function ConservationScreen() {
         <Ionicons name="shield-checkmark" size={22} color={colors.success} />
         <View style={styles.closingContent}>
           <Text style={[styles.closingText, { color: colors.textMuted }]}>
-            Os status seguem critérios da IUCN. Criar abelhas sem ferrão com responsabilidade ajuda
-            a preservar cada espécie.
+            {t.conservationTab.closingNote}
           </Text>
           <ExternalLink
-            label="Saiba mais sobre os critérios da IUCN →"
+            label={`${t.conservationTab.iucnLink} →`}
             url="https://www.iucnredlist.org/resources/categories-and-criteria"
-            accessibilityLabel="Saiba mais sobre os critérios da IUCN"
+            accessibilityLabel={t.conservationTab.iucnLink}
             style={styles.iucnLink}
           />
         </View>
       </View>
     ),
-    [colors]
+    [colors, t]
   );
 
   const renderSectionHeader = useCallback(
-    ({ section }: { section: { status: StatusKey; data: Species[] } }) => {
-      const color = STATUS_COLORS[section.status];
+    ({ section }: { section: { status: ConservationStatus; data: Species[] } }) => {
+      const color = CONSERVATION_COLORS[section.status];
       return (
         <View style={[styles.groupHeader, { backgroundColor: colors.background }]}>
           <View style={styles.groupHeaderLeft}>
             <View style={[styles.groupDot, { backgroundColor: color }]} />
             <Text style={[styles.groupLabel, { color: colors.text }]}>
-              {STATUS_LABELS[section.status]}
+              {t.conservation[section.status]}
             </Text>
             <Text style={[styles.groupCount, { color: colors.textFaint }]}>
               {section.data.length}
             </Text>
           </View>
           <Pressable onPress={() => handleViewInGallery(section.status)} accessibilityRole="button">
-            <Text style={[styles.galleryLink, { color: colors.primary }]}>Ver na galeria</Text>
+            <Text style={[styles.galleryLink, { color: colors.primary }]}>
+              {t.conservationTab.viewInGallery}
+            </Text>
           </Pressable>
         </View>
       );
     },
-    [colors, handleViewInGallery]
+    [colors, t, handleViewInGallery]
   );
 
   const renderItem = useCallback(

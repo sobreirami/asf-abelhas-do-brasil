@@ -15,9 +15,13 @@ import 'react-native-reanimated';
 
 import { FilterProvider } from '@/contexts/FilterContext';
 import { LanguageProvider } from '@/contexts/LanguageContext';
+import { SpeciesProvider } from '@/contexts/SpeciesContext';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { AnimatedSplash } from '@/components/AnimatedSplash';
+
+// Shows a recovery screen with a retry button when a route throws while rendering
+export { ErrorBoundary } from 'expo-router';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -121,7 +125,9 @@ export default function RootLayout() {
     <LanguageProvider>
       <ThemeProvider>
         <FilterProvider>
-          <RootLayoutNav />
+          <SpeciesProvider>
+            <RootLayoutNav />
+          </SpeciesProvider>
         </FilterProvider>
       </ThemeProvider>
     </LanguageProvider>

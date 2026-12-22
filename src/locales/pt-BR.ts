@@ -23,6 +23,10 @@ export default {
     all: 'Todos',
     viewBiomes: 'Ver biomas',
     searchPlaceholder: 'Buscar espécie, bioma…',
+    resultSingular: 'resultado',
+    resultPlural: 'resultados',
+    loadErrorTitle: 'Não foi possível carregar',
+    loadErrorDescription: 'Verifique sua conexão e tente novamente.',
   },
 
   // Species Detail
@@ -51,6 +55,7 @@ export default {
     rationalBox: 'Caixa Racional',
     trapNest: 'Ninho Isca',
     shareOpenIn: 'Conheça no app:',
+    share: 'Compartilhar',
   },
 
   // Preferences Screen
@@ -103,16 +108,14 @@ export default {
   // Conservation Tab
   conservationTab: {
     title: 'Conservação',
-    subtitle: 'Proteção das abelhas nativas',
-    heroLabel: 'espécies ameaçadas',
-    heroOf: 'de',
-    heroSub: 'já precisam de atenção urgente',
-    safe: 'espécies estão protegidas',
-    distributionTitle: 'Distribuição por Status',
+    subtitle: 'Como estão as abelhas nativas.',
+    threatTitle: '{count} de {total} espécies já estão ameaçadas',
+    threatBody:
+      'Desmatamento, agrotóxicos e perda de habitat pressionam as populações. Conhecer é o primeiro passo para proteger.',
+    closingNote:
+      'Os status seguem critérios da IUCN. Criar abelhas sem ferrão com responsabilidade ajuda a preservar cada espécie.',
+    iucnLink: 'Saiba mais sobre os critérios da IUCN',
     viewInGallery: 'Ver na galeria',
-    speciesSingular: '1 espécie',
-    speciesPlural: 'espécies',
-    loadingError: 'Não foi possível carregar os dados',
   },
 
   // Settings Screen
@@ -123,7 +126,6 @@ export default {
     language: 'Idioma',
     offlineStorage: 'Armazenamento offline',
     rateApp: 'Avaliar o app',
-    termsOfUse: 'Termos de uso',
     privacyPolicy: 'Política de privacidade',
     showScientificNames: 'Nomes Científicos',
     showScientificNamesDesc: 'Exibir em itálico nos cards e detalhes',
@@ -147,6 +149,7 @@ export default {
     version: 'Versão',
     repository: 'Repositório',
     credits: 'Créditos',
+    autoShort: 'Auto',
   },
 
   // Biomes
@@ -169,37 +172,18 @@ export default {
 
   // About Screen
   about: {
-    title: 'Sobre',
-    subtitle: 'Abelhas Nativas & App',
-    stinglessBeesTitle: '🐝 Abelhas Sem Ferrão (ASF)',
-    stinglessBeesDescription:
-      'As abelhas sem ferrão são um grupo de abelhas nativas do Brasil, com mais de 300 espécies catalogadas. Diferente das abelhas europeias (Apis mellifera), as ASF não possuem ferrão funcional, o que as torna mansas e seguras para a criação urbana e doméstica.',
-    importanceTitle: '🌱 Por que são importantes?',
-    pollinationTitle: 'Polinização',
-    pollinationDescription:
-      'Responsáveis por até 90% da polinização de plantas nativas brasileiras.',
-    biodiversityTitle: 'Biodiversidade',
-    biodiversityDescription: 'Essenciais para a manutenção dos ecossistemas e da Mata Atlântica.',
-    medicinalHoneyTitle: 'Mel Medicinal',
-    medicinalHoneyDescription:
-      'Produzem mel com propriedades medicinais reconhecidas pela ciência.',
-    meliponicultureTitle: 'Meliponicultura',
-    meliponicultureDescription: 'Podem ser criadas em casa, quintais e até em apartamentos.',
-    conservationTitle: '🛡️ Status de Conservação',
-    conservationDescription:
-      'Muitas espécies estão ameaçadas devido ao desmatamento, uso de agrotóxicos e perda de habitat. Este app ajuda a divulgar informações sobre essas espécies e conscientizar sobre a importância de sua preservação.',
-    appTitle: '📱 Sobre o Aplicativo',
-    appDescription:
-      'O ASF Abelhas Nativas é um aplicativo educacional desenvolvido como projeto de portfólio.',
-    appObjective: 'Objetivo:',
-    appObjectiveText:
-      'Divulgar informações sobre as abelhas sem ferrão brasileiras, suas características, regiões de ocorrência e status de conservação.',
-    techStack: 'Stack Tecnológica:',
-    developerTitle: '👨‍💻 Desenvolvedor',
-    developerDescription:
-      'Projeto desenvolvido com ❤️ por um desenvolvedor apaixonado por tecnologia e natureza brasileira.',
-    footerVersion: 'Versão 1.0.0 • 2026',
-    footerDisclaimer: 'Dados e imagens para fins educacionais',
+    tagline:
+      'Um guia de bolso das abelhas sem ferrão nativas — para conhecer, valorizar e proteger.',
+    stinglessBeesTitle: 'Abelhas Sem Ferrão',
+    stinglessBeesText:
+      'As abelhas sem ferrão (meliponíneos) são nativas do Brasil e vivem em colônias organizadas. Mansas e seguras de criar, são peças-chave da meliponicultura.',
+    importanceTitle: 'Por que são importantes?',
+    importanceText:
+      'Polinizam plantas nativas e cultivos agrícolas, sustentando a biodiversidade e a produção de alimentos. Sem elas, ecossistemas inteiros entram em colapso.',
+    conservationText:
+      'Muitas espécies estão ameaçadas pelo desmatamento, agrotóxicos e perda de habitat. Conhecer cada uma é o primeiro passo para protegê-las.',
+    madeWith: 'Feito com ❤️ para a biodiversidade brasileira',
+    educational: 'Projeto educativo',
   },
 
   // Theme Options
@@ -229,8 +213,6 @@ export default {
     apply: 'Aplicar Filtros',
     clear: 'Limpar',
     advancedFiltersTitle: 'Filtros Avançados',
-    searchByName: 'Buscar por Nome',
-    searchPlaceholderAdvanced: 'Nome comum ou científico...',
   },
 
   // Photo Gallery
@@ -278,6 +260,8 @@ export default {
     externalLinkTitle: 'Abrir Link Externo',
     externalLinkMessage: 'Você será redirecionado para um site externo. Deseja continuar?',
     externalLinkContinue: 'Continuar',
+    retry: 'Tentar novamente',
+    linkError: 'Não foi possível abrir o link.',
   },
 
   // Alerts

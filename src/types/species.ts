@@ -73,16 +73,3 @@ export interface Species {
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }
-
-export interface SpeciesFilter {
-  region?: string;
-  searchTerm?: string;
-}
-
-export interface PushToken {
-  token: string;
-  userId?: string;
-  createdAt: Timestamp;
-  updatedAt: Timestamp;
-  platform: 'ios' | 'android';
-}

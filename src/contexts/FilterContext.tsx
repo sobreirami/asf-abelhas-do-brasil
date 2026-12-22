@@ -1,14 +1,13 @@
 import React, { createContext, Dispatch, SetStateAction, use, useState } from 'react';
 
-import type { Sociality, Temperament } from '@/types/species';
+import type { ConservationStatus, Sociality, Temperament } from '@/types/species';
 
 export type FilterOptions = {
-  searchText?: string;
   temperament?: Temperament;
   sociality?: Sociality;
   regions?: string[];
   biomes?: string[];
-  conservationStatus?: string;
+  conservationStatus?: ConservationStatus;
   tags?: string[];
 };
 

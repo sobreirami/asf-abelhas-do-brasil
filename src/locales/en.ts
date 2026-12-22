@@ -23,6 +23,10 @@ export default {
     all: 'All',
     viewBiomes: 'View biomes',
     searchPlaceholder: 'Search species, biome…',
+    resultSingular: 'result',
+    resultPlural: 'results',
+    loadErrorTitle: 'Could not load',
+    loadErrorDescription: 'Check your connection and try again.',
   },
 
   // Species Detail
@@ -51,6 +55,7 @@ export default {
     rationalBox: 'Rational Box',
     trapNest: 'Trap Nest',
     shareOpenIn: 'Open in app:',
+    share: 'Share',
   },
 
   // Preferences Screen
@@ -103,16 +108,14 @@ export default {
   // Conservation Tab
   conservationTab: {
     title: 'Conservation',
-    subtitle: 'Protection of native bees',
-    heroLabel: 'threatened species',
-    heroOf: 'of',
-    heroSub: 'already need urgent attention',
-    safe: 'species are protected',
-    distributionTitle: 'Status Distribution',
+    subtitle: 'How native bees are doing.',
+    threatTitle: '{count} of {total} species are already threatened',
+    threatBody:
+      'Deforestation, pesticides and habitat loss put populations under pressure. Knowing them is the first step to protecting them.',
+    closingNote:
+      'Statuses follow IUCN criteria. Keeping stingless bees responsibly helps preserve each species.',
+    iucnLink: 'Learn more about the IUCN criteria',
     viewInGallery: 'View in gallery',
-    speciesSingular: '1 species',
-    speciesPlural: 'species',
-    loadingError: 'Could not load data',
   },
 
   // Settings Screen
@@ -123,7 +126,6 @@ export default {
     language: 'Language',
     offlineStorage: 'Offline Storage',
     rateApp: 'Rate the app',
-    termsOfUse: 'Terms of Use',
     privacyPolicy: 'Privacy Policy',
     showScientificNames: 'Scientific Names',
     showScientificNamesDesc: 'Show in italic on cards and details',
@@ -147,6 +149,7 @@ export default {
     version: 'Version',
     repository: 'Repository',
     credits: 'Credits',
+    autoShort: 'Auto',
   },
 
   // Biomes
@@ -169,34 +172,17 @@ export default {
 
   // About Screen
   about: {
-    title: 'About',
-    subtitle: 'Native Bees & App',
-    stinglessBeesTitle: '🐝 Stingless Bees',
-    stinglessBeesDescription:
-      'Stingless bees are a group of native bees from Brazil, with over 300 cataloged species. Unlike European bees (Apis mellifera), stingless bees do not have a functional stinger, making them gentle and safe for urban and domestic beekeeping.',
-    importanceTitle: '🌱 Why are they important?',
-    pollinationTitle: 'Pollination',
-    pollinationDescription: 'Responsible for up to 90% of pollination of Brazilian native plants.',
-    biodiversityTitle: 'Biodiversity',
-    biodiversityDescription: 'Essential for maintaining ecosystems and the Atlantic Forest.',
-    medicinalHoneyTitle: 'Medicinal Honey',
-    medicinalHoneyDescription: 'Produce honey with medicinal properties recognized by science.',
-    meliponicultureTitle: 'Meliponiculture',
-    meliponicultureDescription: 'Can be raised at home, backyards and even in apartments.',
-    conservationTitle: '🛡️ Conservation Status',
-    conservationDescription:
-      'Many species are threatened due to deforestation, pesticide use, and habitat loss. This app helps spread information about these species and raise awareness about their conservation importance.',
-    appTitle: '📱 About the App',
-    appDescription: 'ASF Native Bees is an educational app developed as a portfolio project.',
-    appObjective: 'Objective:',
-    appObjectiveText:
-      'Disseminate information about Brazilian stingless bees, their characteristics, regions of occurrence and conservation status.',
-    techStack: 'Tech Stack:',
-    developerTitle: '👨‍💻 Developer',
-    developerDescription:
-      'Project developed with ❤️ by a developer passionate about technology and Brazilian nature.',
-    footerVersion: 'Version 1.0.0 • 2026',
-    footerDisclaimer: 'Data and images for educational purposes',
+    tagline: 'A pocket guide to native stingless bees — to know, value and protect them.',
+    stinglessBeesTitle: 'Stingless Bees',
+    stinglessBeesText:
+      'Stingless bees (meliponines) are native to Brazil and live in organized colonies. Gentle and safe to keep, they are central to meliponiculture.',
+    importanceTitle: 'Why are they important?',
+    importanceText:
+      'They pollinate native plants and crops, sustaining biodiversity and food production. Without them, entire ecosystems collapse.',
+    conservationText:
+      'Many species are threatened by deforestation, pesticides and habitat loss. Knowing each one is the first step to protecting them.',
+    madeWith: 'Made with ❤️ for Brazilian biodiversity',
+    educational: 'Educational project',
   },
 
   // Theme Options
@@ -226,8 +212,6 @@ export default {
     apply: 'Apply Filters',
     clear: 'Clear',
     advancedFiltersTitle: 'Advanced Filters',
-    searchByName: 'Search by Name',
-    searchPlaceholderAdvanced: 'Common or scientific name...',
   },
 
   // Photo Gallery
@@ -275,6 +259,8 @@ export default {
     externalLinkTitle: 'Open External Link',
     externalLinkMessage: 'You will be redirected to an external site. Do you want to continue?',
     externalLinkContinue: 'Continue',
+    retry: 'Try again',
+    linkError: 'Could not open the link.',
   },
 
   // Alerts

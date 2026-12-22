@@ -2,7 +2,7 @@ import { NotificationFeedbackType, triggerNotificationHaptic } from '@/utils/hap
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { BlurView } from 'expo-blur';
 import React, { useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Chip } from '@/components/ui';
@@ -10,7 +10,7 @@ import { Colors, Shadows } from '@/constants/theme';
 import { FilterOptions } from '@/contexts/FilterContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useColorScheme } from '@/hooks/useColorScheme';
-import type { Sociality, Temperament } from '@/types/species';
+import type { ConservationStatus, Sociality, Temperament } from '@/types/species';
 import { styles } from './styles';
 
 type AdvancedFilterModalProps = {
@@ -33,7 +33,7 @@ export default function AdvancedFilterModal({
   const SOCIALITIES: Sociality[] = ['eusocial', 'solitary', 'communal'];
   const REGIONS = ['Norte', 'Nordeste', 'Centro-Oeste', 'Sudeste', 'Sul'];
   const BIOMES = ['Mata Atlântica', 'Cerrado', 'Amazônia', 'Caatinga', 'Pantanal', 'Pampa'];
-  const CONSERVATION_STATUS = [
+  const CONSERVATION_STATUS: ConservationStatus[] = [
     'least-concern',
     'vulnerable',
     'endangered',
@@ -53,7 +53,6 @@ export default function AdvancedFilterModal({
     'endêmica',
   ];
 
-  const [searchText, setSearchText] = useState(currentFilters.searchText || '');
   const [selectedTemperament, setSelectedTemperament] = useState(currentFilters.temperament);
   const [selectedSociality, setSelectedSociality] = useState(currentFilters.sociality);
   const [selectedRegions, setSelectedRegions] = useState<string[]>(currentFilters.regions || []);
@@ -78,7 +77,6 @@ export default function AdvancedFilterModal({
 
   const handleClear = async () => {
     await triggerNotificationHaptic(NotificationFeedbackType.Warning);
-    setSearchText('');
     setSelectedTemperament(undefined);
     setSelectedSociality(undefined);
     setSelectedRegions([]);
@@ -89,7 +87,6 @@ export default function AdvancedFilterModal({
 
   const handleApply = () => {
     onApply({
-      searchText: searchText || undefined,
       temperament: selectedTemperament,
       sociality: selectedSociality,
       regions: selectedRegions.length > 0 ? selectedRegions : undefined,
@@ -117,26 +114,6 @@ export default function AdvancedFilterModal({
         </View>
 
         <ScrollView showsVerticalScrollIndicator={false}>
-          <View style={styles.section}>
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>
-              <Ionicons name="search" size={18} color={colors.text} /> {t.filters.searchByName}
-            </Text>
-            <TextInput
-              value={searchText}
-              onChangeText={setSearchText}
-              placeholder={t.filters.searchPlaceholderAdvanced}
-              placeholderTextColor={colors.icon}
-              style={[
-                styles.searchInput,
-                {
-                  backgroundColor: colors.card,
-                  color: colors.text,
-                  borderColor: colors.border,
-                },
-              ]}
-            />
-          </View>
-
           <View style={styles.section}>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>
               <Ionicons name="hand-left" size={18} color={colors.text} /> {t.filters.temperament}
@@ -216,7 +193,7 @@ export default function AdvancedFilterModal({
               {CONSERVATION_STATUS.map((status) => (
                 <Chip
                   key={status}
-                  label={t.conservation[status as keyof typeof t.conservation] ?? status}
+                  label={t.conservation[status]}
                   selected={selectedStatus === status}
                   onPress={() => setSelectedStatus(selectedStatus === status ? undefined : status)}
                 />

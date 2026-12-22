@@ -5,17 +5,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import {
-  Alert,
-  Linking,
-  Modal,
-  Pressable,
-  ScrollView,
-  Share,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Modal, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import {
   GestureDetector,
   GestureHandlerRootView,
@@ -32,28 +22,22 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import PhotoCarousel from '@/components/species/PhotoCarousel';
-import { Chip } from '@/components/ui';
+import { Button, Chip, useOpenExternalLink } from '@/components/ui';
+import EmptyState from '@/components/ui/EmptyState';
 import { SkeletonSpeciesDetail } from '@/components/ui/SkeletonLoader';
+import { CONSERVATION_COLORS } from '@/constants/conservation';
+import { SITE_URL } from '@/constants/links';
 import { BorderRadius, Colors, FontSize, FontWeight, Spacing } from '@/constants/theme';
 import { useFilter } from '@/contexts/FilterContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useSpecies } from '@/contexts/SpeciesContext';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { fetchSpeciesById } from '@/services/speciesService';
 import { Species } from '@/types/species';
 
-import { triggerHaptic, triggerNotificationHaptic } from '@/utils/haptics';
-import { ImpactFeedbackStyle, NotificationFeedbackType } from 'expo-haptics';
+import { ImpactFeedbackStyle, triggerHaptic } from '@/utils/haptics';
 
 const HEADER_HEIGHT = 320;
-
-const CONSERVATION_COLORS: Record<string, string> = {
-  'least-concern': '#6FCF73',
-  vulnerable: '#FFCB4D',
-  endangered: '#F0726A',
-  'critically-endangered': '#F0726A',
-  'data-deficient': '#9EAB90',
-  'not-evaluated': '#9EAB90',
-};
 
 export default function SpeciesDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -63,27 +47,45 @@ export default function SpeciesDetailScreen() {
   const { setPendingTagFilter, setActiveFilters } = useFilter();
   const insets = useSafeAreaInsets();
 
-  const [species, setSpecies] = useState<Species | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { species: catalog, loading: catalogLoading } = useSpecies();
+  const openExternalLink = useOpenExternalLink();
+
+  const [remoteSpecies, setRemoteSpecies] = useState<Species | null>(null);
+  const [status, setStatus] = useState<'loading' | 'done' | 'error'>('loading');
+  const [attempt, setAttempt] = useState(0);
   const [imageModalVisible, setImageModalVisible] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string>('');
   const [headerImageError, setHeaderImageError] = useState(false);
 
+  const catalogSpecies = catalog.find((s) => s.id === id) ?? null;
+  const species = catalogSpecies ?? remoteSpecies;
+  const needsRemote = !catalogLoading && !catalogSpecies;
+
+  // Links can point to a species newer than the local catalog
   useEffect(() => {
-    if (!id) return;
-    fetchSpeciesById(id as string)
+    if (!needsRemote) return;
+    let active = true;
+    fetchSpeciesById(id)
       .then((data) => {
-        setSpecies(data);
+        if (!active) return;
+        setRemoteSpecies(data);
+        setStatus('done');
       })
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [id]);
+      .catch(() => {
+        if (active) setStatus('error');
+      });
+    return () => {
+      active = false;
+    };
+  }, [needsRemote, id, attempt]);
+
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)'));
 
   const handleShare = async () => {
     if (!species) return;
     await triggerHaptic(ImpactFeedbackStyle.Light);
     try {
-      const url = `https://asfabelhasdobrasil.com.br/species/${id}`;
+      const url = `${SITE_URL}/species/${id}`;
       await Share.share({
         message: `${species.commonName} (${species.scientificName})\n\n${species.shortDescription}\n\n${t.species.shareOpenIn} ${url}`,
         url, // iOS usa este campo para link clicável no iMessage e WhatsApp
@@ -93,30 +95,13 @@ export default function SpeciesDetailScreen() {
     }
   };
 
-  const handleOpenExternalLink = (url: string) => {
-    Alert.alert(t.common.externalLinkTitle, t.common.externalLinkMessage, [
-      {
-        text: t.common.cancel,
-        style: 'cancel',
-        onPress: () => triggerNotificationHaptic(NotificationFeedbackType.Warning),
-      },
-      {
-        text: t.common.externalLinkContinue,
-        onPress: async () => {
-          await triggerHaptic(ImpactFeedbackStyle.Light);
-          Linking.openURL(url);
-        },
-      },
-    ]);
-  };
-
   const handleOpenImage = async (imageUrl: string) => {
     await triggerHaptic(ImpactFeedbackStyle.Medium);
     setSelectedImage(imageUrl);
     setImageModalVisible(true);
   };
 
-  if (loading) {
+  if (!species && status === 'loading') {
     return (
       <>
         <Stack.Screen options={{ title: '', headerShown: true, headerTransparent: true }} />
@@ -126,16 +111,33 @@ export default function SpeciesDetailScreen() {
   }
 
   if (!species) {
+    const failed = status === 'error';
     return (
       <View style={[styles.container, { backgroundColor: colors.background }, styles.centered]}>
-        <Text style={[styles.errorText, { color: colors.text }]}>{t.species.notFound}</Text>
+        <EmptyState
+          icon={failed ? 'cloud-offline-outline' : 'search'}
+          title={failed ? t.home.loadErrorTitle : t.species.notFound}
+          description={failed ? t.home.loadErrorDescription : undefined}
+          action={
+            failed ? (
+              <Button
+                label={t.common.retry}
+                onPress={() => {
+                  setStatus('loading');
+                  setAttempt((n) => n + 1);
+                }}
+              />
+            ) : (
+              <Button label={t.common.back} onPress={goBack} />
+            )
+          }
+        />
       </View>
     );
   }
 
-  const conservationKey = species.conservationStatus as keyof typeof t.conservation;
-  const conservationLabel = conservationKey ? t.conservation[conservationKey] : '';
-  const badgeColor = CONSERVATION_COLORS[species.conservationStatus ?? ''] ?? colors.icon;
+  const conservationLabel = t.conservation[species.conservationStatus];
+  const badgeColor = CONSERVATION_COLORS[species.conservationStatus];
 
   return (
     <>
@@ -235,7 +237,7 @@ export default function SpeciesDetailScreen() {
                         label={b}
                         onPress={() => {
                           setActiveFilters((prev) => ({ ...prev, biomes: [b] }));
-                          router.back();
+                          router.dismissTo('/(tabs)');
                         }}
                       />
                     ))}
@@ -255,7 +257,7 @@ export default function SpeciesDetailScreen() {
                         label={r}
                         onPress={() => {
                           setActiveFilters((prev) => ({ ...prev, regions: [r] }));
-                          router.back();
+                          router.dismissTo('/(tabs)');
                         }}
                       />
                     ))}
@@ -362,7 +364,7 @@ export default function SpeciesDetailScreen() {
                     prefix="#"
                     onPress={() => {
                       setPendingTagFilter(tag);
-                      router.back();
+                      router.dismissTo('/(tabs)');
                     }}
                   />
                 ))}
@@ -383,7 +385,7 @@ export default function SpeciesDetailScreen() {
                     credits={hasInat ? inatPhotos : undefined}
                     delay={500}
                     onImagePress={handleOpenImage}
-                    onExternalLinkPress={handleOpenExternalLink}
+                    onExternalLinkPress={openExternalLink}
                   />
                 </View>
               );
@@ -400,7 +402,7 @@ export default function SpeciesDetailScreen() {
                   {species.scientificArticles.map((article, i) => (
                     <Pressable
                       key={i}
-                      onPress={() => handleOpenExternalLink(article.url)}
+                      onPress={() => openExternalLink(article.url)}
                       style={[
                         styles.articleCard,
                         { backgroundColor: colors.surfaceElevated, borderColor: colors.border },
@@ -449,13 +451,14 @@ export default function SpeciesDetailScreen() {
         <View style={[styles.floatingBtns, { top: insets.top + 12 }]}>
           <GlassButton
             icon="chevron-back"
+            label={t.common.back}
             onPress={async () => {
               await triggerHaptic(ImpactFeedbackStyle.Light);
-              router.back();
+              goBack();
             }}
           />
           <View style={styles.floatingRight}>
-            <GlassButton icon="share-outline" onPress={handleShare} />
+            <GlassButton icon="share-outline" label={t.species.share} onPress={handleShare} />
           </View>
         </View>
 
@@ -473,6 +476,8 @@ export default function SpeciesDetailScreen() {
                   styles.imageModalClose,
                   { backgroundColor: colors.overlay, top: insets.top + 16 },
                 ]}
+                accessibilityRole="button"
+                accessibilityLabel={t.common.close}
                 onPress={async () => {
                   await triggerHaptic(ImpactFeedbackStyle.Light);
                   setImageModalVisible(false);
@@ -573,17 +578,22 @@ function ZoomableImage({ uri }: { uri: string }) {
 
 function GlassButton({
   icon,
+  label,
   onPress,
-  active = false,
 }: {
   icon: IoniconsIconName;
+  label: string;
   onPress: () => void;
-  active?: boolean;
 }) {
   return (
-    <Pressable onPress={onPress} style={styles.glassBtn} accessibilityRole="button">
+    <Pressable
+      onPress={onPress}
+      style={styles.glassBtn}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+    >
       <BlurView intensity={60} tint="dark" style={styles.glassBtnBlur}>
-        <Ionicons name={icon} size={21} color={active ? '#F0726A' : '#ffffff'} />
+        <Ionicons name={icon} size={21} color="#ffffff" />
       </BlurView>
     </Pressable>
   );
@@ -642,7 +652,6 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   scrollContent: { paddingBottom: 100 },
   centered: { justifyContent: 'center', alignItems: 'center' },
-  errorText: { fontSize: FontSize.lg },
 
   // Header full-bleed
   headerContainer: {
