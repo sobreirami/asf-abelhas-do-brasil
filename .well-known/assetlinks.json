@@ -4,7 +4,10 @@
     "target": {
       "namespace": "android_app",
       "package_name": "com.sobreirami.asfabelhasdobrasil",
-      "sha256_cert_fingerprints": ["SHA256_DO_CERTIFICADO"]
+      "sha256_cert_fingerprints": [
+        "BD:AA:AF:8B:90:D1:F0:EF:E1:69:B2:21:4A:C0:B1:F1:C5:D8:A3:93:12:A5:24:76:C6:05:9C:3B:B4:1C:93:F2",
+        "D1:87:CC:6C:9B:5C:CF:6F:13:B5:9E:0B:1C:B9:80:10:63:54:19:0A:2C:96:FA:DD:D8:B2:48:8B:68:93:B1:BA"
+      ]
     }
   }
 ]
