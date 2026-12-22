@@ -51,6 +51,7 @@ src/
 │   ├── favoritesService.ts ← Local favorites
 │   ├── preferencesService.ts
 │   ├── languageService.ts
+│   ├── sharedLinkService.ts ← species of the link that led to the first run
 │   └── storage.ts          ← AsyncStorage abstraction (swap-ready for MMKV)
 │
 ├── types/
@@ -77,6 +78,7 @@ src/
 │
 └── utils/
     ├── haptics.ts          ← Haptic feedback wrappers
+    ├── speciesLink.ts      ← species id from a shared link or install referrer
     └── speciesFilters.ts   ← pure search/filter functions (unit tested)
 ```
 
@@ -86,6 +88,7 @@ At the project root:
 scripts/
 ├── import-species.js           ← seed Firestore from species-data.json
 ├── fetch-inaturalist-photos.js ← attach iNaturalist photo credits
+├── build-species-pages.js      ← site page of each species, for shared links
 ├── backfill-covers.js          ← backfill cover photos on existing docs
 ├── species-data.json           ← curated dataset (source of truth for species content)
 └── firestore-example-data.json ← minimal sample for schema reference

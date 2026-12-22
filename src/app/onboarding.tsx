@@ -1,3 +1,4 @@
+import { getSharedSpeciesId } from '@/services/sharedLinkService';
 import { storageAdapter } from '@/services/storage';
 import { ImpactFeedbackStyle, triggerHaptic } from '@/utils/haptics';
 import Ionicons, { type IoniconsIconName } from '@react-native-vector-icons/ionicons';
@@ -45,6 +46,8 @@ export default function OnboardingScreen() {
   // horizontal FlatList resolve against the content size, not the screen.
   const { width: pageWidth } = useWindowDimensions();
   const [currentIndex, setCurrentIndex] = useState(0);
+  // Read while the slides are on screen, so finishing does not wait for Google Play
+  const [sharedSpecies] = useState(getSharedSpeciesId);
   const flatListRef = useRef<FlatList<OnboardingSlide>>(null);
   const nextScale = useSharedValue(1);
   const skipScale = useSharedValue(1);
@@ -113,7 +116,11 @@ export default function OnboardingScreen() {
 
   const finishOnboarding = async () => {
     await storageAdapter.setItem('@onboarding_completed', 'true');
+    const sharedSpeciesId = await sharedSpecies;
     router.replace('/(tabs)');
+    if (sharedSpeciesId) {
+      router.push({ pathname: '/species/[id]', params: { id: sharedSpeciesId } });
+    }
   };
 
   const handleSkip = async () => {

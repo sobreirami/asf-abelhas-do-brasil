@@ -67,7 +67,22 @@ App start (_layout.tsx)
 OnboardingScreen (finish)
   → AsyncStorage.setItem('@onboarding_completed', 'true')
   → router.replace('/(tabs)')
+  → getSharedSpeciesId() → router.push('/species/{id}') when a shared link led here
 ```
+
+---
+
+## Shared species links
+
+```
+https://asfabelhasdobrasil.com.br/species/{id}
+  ├── app installed and domain verified (assetlinks.json) → species detail
+  └── otherwise → page on the site (scripts/build-species-pages.js, generated on deploy)
+        └── "Abrir no app" (Android) → app, or Google Play with referrer=species={id}
+              └── first run: sharedLinkService reads the opening URL, then the install referrer
+```
+
+The pages come from `scripts/species-data.json`: a species that exists only in Firestore gets the 404 page until it is added there. Android verifies the domain when the app is installed; check it with `adb shell pm get-app-links com.sobreirami.asfabelhasdobrasil`.
 
 ---
 
