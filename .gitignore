@@ -34,8 +34,9 @@ yarn-error.*
 .env
 .env*.local
 
-# Claude Code
-.claude/
+# Claude Code: rules, skills and settings.json are shared; the rest is per machine
+.claude/settings.local.json
+.claude/worktrees/
 
 # typescript
 *.tsbuildinfo
@@ -86,7 +87,7 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
-# @end expo-cliandroid/local.properties
+# @end expo-cli
 
 # Firebase Admin SDK - never commit
 serviceAccountKey.json
