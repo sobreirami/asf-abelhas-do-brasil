@@ -364,7 +364,7 @@ footer {
 .legal h2 { font-size: 22px; font-weight: 800; margin: 34px 0 10px; }
 .legal p, .legal li { font-size: 17px; line-height: 1.65; color: var(--muted); }
 .legal p { margin-bottom: 12px; }
-.legal ul { padding-left: 22px; margin-bottom: 12px; }
+.legal ul, .legal ol { padding-left: 22px; margin-bottom: 12px; }
 .legal a:not(.btn-honey), .foot-bottom a { color: var(--text); text-decoration: underline; }
 .legal .legal-date { font-size: 14px; margin-bottom: 26px; }
 .legal.center { text-align: center; }
