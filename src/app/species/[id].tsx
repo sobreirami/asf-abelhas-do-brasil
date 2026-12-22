@@ -195,14 +195,16 @@ export default function SpeciesDetailScreen() {
               </Text>
             </Animated.View>
 
-            {/* 3 stat tiles */}
+            {/* Stat tiles (size only when known) */}
             <Animated.View entering={FadeInDown.delay(150)} style={styles.statRow}>
-              <StatTile
-                icon="resize"
-                label={t.species.size}
-                value={species.sizeMm ? `${species.sizeMm} mm` : '—'}
-                colors={colors}
-              />
+              {species.sizeMm ? (
+                <StatTile
+                  icon="resize"
+                  label={t.species.size}
+                  value={`${species.sizeMm} mm`}
+                  colors={colors}
+                />
+              ) : null}
               <StatTile
                 icon="happy"
                 label={t.species.temperament}
