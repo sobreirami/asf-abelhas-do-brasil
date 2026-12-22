@@ -70,7 +70,7 @@ development
 
 ## Version history
 
-| Version | Date                         | Description                                                               |
-| ------- | ---------------------------- | ------------------------------------------------------------------------- |
-| 1.0.0   | 2026-12-22                   | Initial release — species gallery, filters, 3 languages, light/dark theme |
-| 1.1.0   | sent to Google on 2026-12-22 | Opens the shared species after the introduction                           |
+| Version | Date       | Description                                                               |
+| ------- | ---------- | ------------------------------------------------------------------------- |
+| 1.0.0   | 2026-12-22 | Initial release — species gallery, filters, 3 languages, light/dark theme |
+| 1.1.0   | 2026-12-22 | Opens the shared species after the introduction                           |

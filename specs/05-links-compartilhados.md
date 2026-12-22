@@ -1,6 +1,6 @@
 # 05. Links compartilhados
 
-- **Estado:** página da espécie no ar no site desde 22/12/2026. Abrir a espécie depois da introdução entra na versão 1.1.0
+- **Estado:** página da espécie no ar no site desde 22/12/2026. Abrir a espécie depois da introdução está na versão 1.1.0, na Google Play desde 22/12/2026
 
 ## O que a pessoa ganha
 

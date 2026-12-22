@@ -6,7 +6,7 @@
 | Oct 29      | Catalog rewritten with real references and new species, 44 in total. `behavior` split into `temperament` and `sociality`    |
 | Dec 22      | Whole catalog loaded and cached, translations finished, first tests and CI, validated error reports                         |
 | Dec 22      | Site and privacy policy live. **1.0.0 on Google Play**                                                                      |
-| Dec 22      | Species pages on the site. 1.1.0, which opens the shared species after the introduction, sent to Google                     |
+| Dec 22      | Species pages on the site. **1.1.0 on Google Play**, which opens the shared species after the introduction                  |
 | Dec 22      | Agent setup: CLAUDE.md rewritten, `.claude/`, specs and new guides                                                          |
 
 ## Mistakes that taught something
