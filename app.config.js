@@ -35,6 +35,12 @@ module.exports = {
       },
       predictiveBackGestureEnabled: false,
       package: 'com.sobreirami.asfabelhasdobrasil',
+      // Added by the Expo template; the app never uses them
+      blockedPermissions: [
+        'android.permission.SYSTEM_ALERT_WINDOW',
+        'android.permission.READ_EXTERNAL_STORAGE',
+        'android.permission.WRITE_EXTERNAL_STORAGE',
+      ],
       // App Links: autoVerify requer assetlinks.json válido no servidor
       // SHA-256: obter via `eas credentials --platform android`
       intentFilters: [
