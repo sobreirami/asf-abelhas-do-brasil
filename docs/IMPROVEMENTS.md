@@ -8,7 +8,7 @@ Known issues and planned work, ordered by priority.
 
 1. **Publish `firestore.rules`** — the rules live in Firebase still block `reports`, so "Reportar erro" fails.
 2. **Privacy policy page** — the app links to `https://asfabelhasdobrasil.com.br/privacidade`, which does not exist yet.
-3. **`web/.well-known/`** — `assetlinks.json` and `apple-app-site-association` hold placeholders (certificate SHA-256, Apple Team ID).
+3. **`web/.well-known/apple-app-site-association`** — holds a placeholder (Apple Team ID).
 4. **EAS variables** — see [SETUP.md](SETUP.md#eas-build).
 
 ---
