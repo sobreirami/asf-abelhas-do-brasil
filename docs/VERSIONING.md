@@ -70,6 +70,6 @@ development
 
 ## Version history
 
-| Version | Date | Description                                                               |
-| ------- | ---- | ------------------------------------------------------------------------- |
-| 1.0.0   | —    | Initial release — species gallery, filters, 3 languages, light/dark theme |
+| Version | Date       | Description                                                               |
+| ------- | ---------- | ------------------------------------------------------------------------- |
+| 1.0.0   | 2026-12-22 | Initial release — species gallery, filters, 3 languages, light/dark theme |
