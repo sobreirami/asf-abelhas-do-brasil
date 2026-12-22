@@ -16,7 +16,7 @@ import { Colors, Shadows } from '@/constants/theme';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { db } from '@/services/firebase';
-import { addDoc, collection } from 'firebase/firestore';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { styles } from './styles';
 
 type ReportType = 'info-incorreta' | 'imagem-errada' | 'outro';
@@ -60,7 +60,7 @@ export default function ReportModal({ onClose, speciesId, speciesName }: ReportM
         type: selectedType,
         description: description.trim(),
         email: email.trim() || t.report.anonymous,
-        createdAt: new Date(),
+        createdAt: serverTimestamp(),
         status: 'pending', // pending, reviewed, resolved
       };
 
@@ -177,6 +177,7 @@ export default function ReportModal({ onClose, speciesId, speciesName }: ReportM
               placeholder={t.report.emailPlaceholder}
               placeholderTextColor={colors.icon}
               keyboardType="email-address"
+              maxLength={254}
               autoCapitalize="none"
               style={[
                 styles.input,
