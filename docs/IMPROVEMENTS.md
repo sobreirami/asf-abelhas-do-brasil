@@ -4,12 +4,12 @@ Known issues and planned work, ordered by priority.
 
 ---
 
-## Before the store release
+## Store release
 
-1. **Publish `firestore.rules`** — the rules live in Firebase still block `reports`, so "Reportar erro" fails.
-2. **Privacy policy page** — the app links to `https://asfabelhasdobrasil.com.br/privacidade`, which does not exist yet.
-3. **`web/.well-known/apple-app-site-association`** — holds a placeholder (Apple Team ID).
-4. **EAS variables** — see [SETUP.md](SETUP.md#eas-build).
+Version 1.0.0 was sent to Google Play for review on 2026-12-22.
+
+1. **Store link on the site** — once the app is live, replace "Em breve no Google Play" in `web/index.html` (two places) and the text in `web/404.html`.
+2. **`web/.well-known/apple-app-site-association`** — holds a placeholder (Apple Team ID); needed only for the iOS release.
 
 ---
 
